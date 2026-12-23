@@ -113,8 +113,18 @@ server it starts only accepts requests from that window. Logs are in
 
 **Budget:** one `run` uses one RentCast request (with `max_pages: 1`), so running
 once a day fits the free tier. The tool tracks usage and stops at
-`monthly_request_budget`. To run daily, add a Windows Task Scheduler task that runs
-`py -m homefinder run` in this folder.
+`monthly_request_budget`.
+
+### Daily search and pop-up
+
+Turn it on with `powershell -ExecutionPolicy Bypass -File scripts\schedule-daily.ps1`
+(9:00 by default; `-At 18:00` for another time, `-Remove` to turn it off).
+
+It searches at most once a day and shows a Windows notification only when a listing matching
+your search is new, changes price or is no longer listed. It stays on screen until you dismiss
+it; **See details** opens the full list (kept in `data/changes/`). If the PC was off, it runs
+when the PC is next on and you are signed in. If searches fail for 3 days, it says so.
+Log: `data/daily.log`.
 
 ### CSV columns
 

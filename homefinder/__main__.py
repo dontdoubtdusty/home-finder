@@ -6,6 +6,7 @@
     py -m homefinder sync         score + push to the phone app (no API calls)
     py -m homefinder top          print the best deals in the terminal
     py -m homefinder usage        show API requests used this month
+    py -m homefinder daily        once-a-day search + pop-up about changes (scheduled task)
     py -m homefinder allow EMAIL  let a Google account sign in to the phone app
     py -m homefinder disallow EMAIL
     py -m homefinder allowed      list who can sign in
@@ -17,6 +18,7 @@ import logging
 import sys
 import webbrowser
 from datetime import date
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -29,7 +31,8 @@ from .sources import SourceError, build_sources
 
 log = logging.getLogger("homefinder")
 
-COMMANDS = ["run", "collect", "report", "sync", "top", "usage", "allow", "disallow", "allowed"]
+COMMANDS = ["run", "collect", "report", "sync", "top", "usage", "daily",
+            "allow", "disallow", "allowed"]
 NEEDS_CLOUD = {"sync", "allow", "disallow", "allowed"}
 
 
@@ -91,6 +94,35 @@ def print_top(scored: List[Dict[str, Any]], n: int) -> None:
               f"{','.join(l['flags']):<36} {addr} [{l['source']}]")
 
 
+def daily(cfg: Dict[str, Any], db: Database, store) -> int:
+    """Search at most once a day, then pop up what changed since the last pop-up."""
+    from . import popup
+    from .alerts import run_alerts
+    ok = True
+    if db.last_search("rentcast") == date.today().isoformat():
+        log.info("Already searched today; not using another request.")
+    else:
+        ok = collect(cfg, db, store)
+    scored = report(cfg, db)
+    if store is not None:
+        try:
+            sync(cfg, db, store, scored)
+        except Exception as exc:  # network / permission errors from Google libs
+            log.error("Phone app sync failed: %s", exc)
+            ok = False
+    try:
+        data = Path(cfg["database"]).parent
+        subject = run_alerts(
+            data / "alert_state.json", scored,
+            {l["id"] for l in db.active_listings()}, db.last_search("rentcast"),
+            lambda s, b: popup.show(data / "changes", s, b))
+        log.info("Pop-up shown: %s", subject) if subject else log.info("No changes, no pop-up.")
+    except popup.PopupError as exc:
+        log.error("%s", exc)
+        ok = False
+    return 0 if ok else 1
+
+
 def _open_store(cfg: Dict[str, Any], required: bool):
     if not cfg["firebase"].get("enabled"):
         if required:
@@ -118,8 +150,13 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     try:
         cfg = load_config(args.config)
+        if args.command == "daily":  # runs with no window, so keep a log file
+            handler = RotatingFileHandler(Path(cfg["database"]).parent / "daily.log",
+                                          maxBytes=200_000, backupCount=1, encoding="utf-8")
+            handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+            log.addHandler(handler)
         store = None
-        if args.command in NEEDS_CLOUD or args.command == "run":
+        if args.command in NEEDS_CLOUD or args.command in ("run", "daily"):
             store = _open_store(cfg, required=args.command in NEEDS_CLOUD)
     except (ConfigError, FileNotFoundError, ValueError) as exc:
         log.error("%s", exc)
@@ -139,6 +176,12 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     db = Database(cfg["database"])
     try:
+        if args.command == "daily":
+            try:
+                return daily(cfg, db, store)
+            except Exception:  # no window to show it in, so it must reach the log
+                log.exception("Daily search failed")
+                return 1
         ok = True
         if args.command in ("run", "collect"):
             ok = collect(cfg, db, store)

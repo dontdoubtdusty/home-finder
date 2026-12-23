@@ -82,6 +82,12 @@ class Database:
         )
         self.conn.commit()
 
+    def last_search(self, origin: str) -> Optional[str]:
+        """Date of the last successful fetch by one collector."""
+        return self.conn.execute(
+            "SELECT MAX(last_seen) FROM listings WHERE origin=?", (origin,)
+        ).fetchone()[0]
+
     # --- Listings ---------------------------------------------------------
 
     def save_snapshot(self, origin: str, listings: Iterable[Listing],

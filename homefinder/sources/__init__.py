@@ -27,6 +27,8 @@ def build_sources(cfg: Dict[str, Any], db, store=None) -> List[Source]:
             if store is None:
                 continue  # phone submissions only exist when Firebase is on
             sources.append(PhoneSource(source_cfg, cfg["search"], db, store=store))
+        elif cls is RentCastSource:
+            sources.append(RentCastSource(source_cfg, cfg["search"], db, filters=cfg["filters"]))
         else:
             sources.append(cls(source_cfg, cfg["search"], db))
     return sources

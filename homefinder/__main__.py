@@ -94,32 +94,70 @@ def print_top(scored: List[Dict[str, Any]], n: int) -> None:
               f"{','.join(l['flags']):<36} {addr} [{l['source']}]")
 
 
-def daily(cfg: Dict[str, Any], db: Database, store) -> int:
+def _write_diary(path: Optional[Path], lines: List[str]) -> None:
+    """Add to the desktop diary; trouble with that file must not stop the search."""
+    if path is None or not lines:
+        return
+    from . import diary
+    try:
+        diary.write(path, lines)
+    except (OSError, ValueError) as exc:
+        log.error("Could not write %s: %s", path, exc)
+
+
+def daily(cfg: Dict[str, Any], db: Database, store, diary_path: Optional[Path] = None) -> int:
     """Search at most once a day, then pop up what changed since the last pop-up."""
-    from . import popup
+    from . import diary, popup
     from .alerts import run_alerts
     ok = True
-    if db.last_search("rentcast") == date.today().isoformat():
+    lines: List[str] = []
+    today = date.today().isoformat()
+    if db.last_search("rentcast") == today:
         log.info("Already searched today; not using another request.")
     else:
+        before = {l["id"] for l in db.active_listings()}
         ok = collect(cfg, db, store)
+        after = {l["id"] for l in db.active_listings()}
+        if db.last_search("rentcast") == today:
+            lines = diary.search_lines(len(after), len(after - before), len(before - after))
+        else:
+            lines = ["The search didn't work this time. It will try again later."]
     scored = report(cfg, db)
+    if db.last_search("rentcast") == today:
+        try:
+            if not lines and diary_path is not None and not diary.has_day(diary_path):
+                lines = ["Already searched today, so it didn't search again."]
+        except (OSError, ValueError) as exc:
+            log.error("Could not read %s: %s", diary_path, exc)
+        if lines:
+            lines += diary.match_lines(scored)
     if store is not None:
         try:
             sync(cfg, db, store, scored)
         except Exception as exc:  # network / permission errors from Google libs
             log.error("Phone app sync failed: %s", exc)
             ok = False
+    shown: List[Any] = []
+
+    def send(subject: str, body: str) -> None:
+        popup.show(data / "changes", subject, body)
+        shown.append((subject, body))
     try:
         data = Path(cfg["database"]).parent
         subject = run_alerts(
             data / "alert_state.json", scored,
             {l["id"] for l in db.active_listings()}, db.last_search("rentcast"),
-            lambda s, b: popup.show(data / "changes", s, b))
+            send)
         log.info("Pop-up shown: %s", subject) if subject else log.info("No changes, no pop-up.")
+        lines += diary.popup_lines(shown)
+        if lines and not shown and db.last_search("rentcast") == today:
+            lines.append("No changes to tell you about, so no pop-up.")
     except popup.PopupError as exc:
         log.error("%s", exc)
+        lines += diary.popup_lines(shown)
+        lines.append("There was news, but the pop-up didn't work. It will try again later.")
         ok = False
+    _write_diary(diary_path, lines)
     return 0 if ok else 1
 
 
@@ -177,10 +215,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     db = Database(cfg["database"])
     try:
         if args.command == "daily":
+            from .diary import desktop_file
+            diary_path = desktop_file()
             try:
-                return daily(cfg, db, store)
+                return daily(cfg, db, store, diary_path)
             except Exception:  # no window to show it in, so it must reach the log
                 log.exception("Daily search failed")
+                _write_diary(diary_path, ["Something went wrong and the search stopped. It will try again later."])
                 return 1
         ok = True
         if args.command in ("run", "collect"):

@@ -58,8 +58,28 @@ def parse_listing(item: Dict[str, Any]) -> Optional[Listing]:
     )
 
 
+def bedrooms_wanted(filters: Dict[str, Any]) -> Optional[str]:
+    """The bedroom filter in RentCast's own form ("0|1", "2:*"), or None for any size.
+
+    Asking only for the sizes the filters accept keeps a search under the 500-listing page.
+    """
+    beds = sorted(set(filters.get("beds") or []))
+    least = int(filters.get("beds_min") or 0)
+    if beds:
+        if 4 not in beds:  # 4 stands for "4 or more"
+            return "|".join(str(b) for b in beds)
+        # A list and a range can't be mixed, so this may fetch a size too many; the filters drop it.
+        least = max(least, beds[0])
+    return f"{least}:*" if least > 0 else None
+
+
 class RentCastSource(Source):
     name = "rentcast"
+
+    def __init__(self, cfg: Dict[str, Any], search: Dict[str, Any], db,
+                 filters: Optional[Dict[str, Any]] = None):
+        super().__init__(cfg, search, db)
+        self.filters = filters or {}
 
     def _api_key(self) -> str:
         key = self.cfg.get("api_key") or os.environ.get(
@@ -79,6 +99,7 @@ class RentCastSource(Source):
         page_size = min(int(self.cfg.get("page_size", 500)), 500)
         max_pages = max(int(self.cfg.get("max_pages", 1)), 1)
 
+        bedrooms = bedrooms_wanted(self.filters)
         listings: List[Listing] = []
         self.complete = False
         for page in range(max_pages):
@@ -95,6 +116,8 @@ class RentCastSource(Source):
                 "limit": page_size,
                 "offset": page * page_size,
             }
+            if bedrooms:
+                params["bedrooms"] = bedrooms
             resp = requests.get(
                 API_URL,
                 params=params,

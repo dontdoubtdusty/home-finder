@@ -185,16 +185,20 @@ class DesktopApp:
         """Validate + save, then re-rank. Raises SettingsError on bad input."""
         from .config import load_config
         from .settings import save_overrides, validate
+        from .sources.rentcast import bedrooms_wanted
         if self.job["running"]:
             return {"saved": False, "busy": True}
         cfg = load_config(self.config_path)
         before = cfg["search"]
+        beds_before = bedrooms_wanted(cfg["filters"])
         overrides = validate(payload)
         after = overrides["search"]
         save_overrides(Path(cfg["settings_file"]), overrides)
         area_changed = (after["radius_miles"] > before["radius_miles"]
                         or abs(after["latitude"] - before["latitude"]) > 1e-4
                         or abs(after["longitude"] - before["longitude"]) > 1e-4)
+        # Only the chosen sizes are fetched, so other sizes need a new search too
+        area_changed = area_changed or bedrooms_wanted(overrides["filters"]) != beds_before
         started = self.start_job("rescore")
         return {"saved": True, "area_changed": area_changed, "rescore_started": started}
 

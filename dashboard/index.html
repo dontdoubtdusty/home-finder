@@ -1153,7 +1153,7 @@
       await loadSettings();
       await runJob("rescore", true);
       if (r.body.area_changed) {
-        dialog("New area saved ♥", "<p>You changed where to look. Click <b>Find new listings</b> to search the new area.</p>",
+        dialog("New search saved ♥", "<p>You changed where to look or how many bedrooms. Click <b>Find new listings</b> to search again.</p>",
           [["Later", "", closeDialog], ["Find homes now", "primary", () => runJob("refresh")]]);
       }
     } catch (e) {

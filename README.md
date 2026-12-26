@@ -27,7 +27,7 @@ time on market, cross-site savings and preferred amenities).
 
 | Source | How | Notes |
 |---|---|---|
-| **RentCast** | Official API, free tier (50 requests/month) | Main feed. One request returns up to 500 listings. No pet/amenity data. |
+| **RentCast** | Official API, free tier (50 requests/month) | Main feed. One request returns up to 500 listings, and only the bedroom counts you picked are asked for. No pet/amenity data. |
 | **CSV import** | Drop CSVs into `imports/` | For anything without an API: Zillow, Apartments.com, Craigslist, Facebook, etc. See `templates/import_template.csv`. |
 | **Phone app** | "Add" tab in the app | Same as CSV, from your phone. Picked up on the next PC run. |
 
@@ -124,7 +124,8 @@ It searches at most once a day and shows a Windows notification only when a list
 your search is new, changes price or is no longer listed. It stays on screen until you dismiss
 it; **See details** opens the full list (kept in `data/changes/`). If the PC was off, it runs
 when the PC is next on and you are signed in. If searches fail for 3 days, it says so.
-Log: `data/daily.log`.
+Each day it also adds a few plain sentences to `home-search.txt` on your desktop, newest day first.
+Technical log: `data/daily.log`.
 
 ### CSV columns
 

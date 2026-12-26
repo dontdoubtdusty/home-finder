@@ -2,14 +2,16 @@ import copy
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from homefinder.config import DEFAULTS
 from homefinder.db import Database
 from homefinder.dedupe import address_key, group_duplicates
 from homefinder.models import Listing
 from homefinder.scoring import check_filters, score_listings
+from homefinder.sources import build_sources
 from homefinder.sources.csv_import import CsvImportSource, parse_row
-from homefinder.sources.rentcast import parse_listing
+from homefinder.sources.rentcast import RentCastSource, bedrooms_wanted, parse_listing
 
 CENTER = (40.0, -75.0)
 
@@ -29,6 +31,30 @@ def row(id_, price, beds=2, lat=40.0, lon=-75.0, source="rentcast", **kw):
          "listed_date": None, "first_seen": "2026-11-01", "history": []}
     d.update(kw)
     return d
+
+
+class RentCastBedroomsTest(unittest.TestCase):
+    def test_bedrooms_wanted(self):
+        for filters, expected in [
+            ({"beds": [0, 1]}, "0|1"), ({"beds": [2]}, "2"), ({"beds": [2, 3, 4]}, "2:*"),
+            ({"beds": [1, 4]}, "1:*"), ({"beds": [0, 1, 2, 3, 4]}, None),
+            ({"beds": []}, None), ({}, None), ({"beds": [], "beds_min": 2}, "2:*"),
+        ]:
+            self.assertEqual(bedrooms_wanted(filters), expected, filters)
+
+    def test_search_asks_only_for_chosen_sizes(self):
+        c = cfg(filters={"beds": [0, 1]})
+        c["sources"]["rentcast"]["api_key"] = "test"
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Database(str(Path(tmp) / "t.db"))
+            with mock.patch("homefinder.sources.rentcast.requests.get") as get:
+                get.return_value.status_code = 200
+                get.return_value.json.return_value = []
+                source = next(s for s in build_sources(c, db) if isinstance(s, RentCastSource))
+                source.fetch()
+            db.close()
+        self.assertEqual(get.call_args.kwargs["params"]["bedrooms"], "0|1")
+        self.assertTrue(source.complete)
 
 
 class AddressKeyTest(unittest.TestCase):

@@ -8,6 +8,7 @@
   - [ ] Call one home, then use Add real numbers on it: the total and its place in the list change.
   - [ ] The guesses fit you: utilities $150, and $25 pet rent for each kind of pet.
 ## Up next
+- **`tests/test_costs.py`** [Low]: the owner decides whether its numbers change before it goes in.
 - **Sound choice is forgotten**: the app opens on a new address every start, so the browser loses the mute setting and the household size on the Income-based page. Save them with the other settings.
 - **Old search circle on the map**: after changing the area, the circle stays the old size until the app is restarted.
 ## Ideas

@@ -7,7 +7,9 @@ ROOT = Path(SPECPATH).parent
 a = Analysis(
     [str(ROOT / "desktop" / "launcher.py")],
     pathex=[str(ROOT)],
-    datas=[(str(ROOT / "dashboard" / "index.html"), "dashboard")],
+    datas=[(str(ROOT / "dashboard" / "index.html"), "dashboard"),
+           (str(ROOT / "dashboard" / "art"), "dashboard/art"),
+           (str(ROOT / "dashboard" / "fonts"), "dashboard/fonts")],
     # Imported lazily; listed so the phone-app sync works from the exe.
     hiddenimports=["firebase_admin", "firebase_admin.firestore", "google.cloud.firestore"],
     excludes=["tkinter", "matplotlib", "numpy", "PIL", "pytest", "PyInstaller"],

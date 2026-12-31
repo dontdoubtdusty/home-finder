@@ -136,6 +136,7 @@ def push(store, scored: List[Dict[str, Any]], meta: Dict[str, Any],
         key = doc_id(l["id"])
         current.add(key)
         data = _clean(dict(l, id=key, active=True, inactive_since=None))
+        data.pop("cost", None)  # what landlords said stays on this PC
         data["_hash"] = _hash(data)
         old = existing.get(key)
         if old is None or old.get("_hash") != data["_hash"] or not old.get("active"):

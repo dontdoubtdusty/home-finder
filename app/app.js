@@ -23,7 +23,7 @@ const bedsLabel = (b) => (b == null ? "? bd" : b === 0 ? "Studio" : `${b} bd`);
 
 const FLAGS = {
   below_market: "Below market", price_drop: "Price drop",
-  stale: "Long on market", cheapest_site: "Cheapest across sites",
+  stale: "Long on market", old: "Listed over 90 days: call first", cheapest_site: "Cheapest across sites",
 };
 const PETS = { cat: "Cats", dog: "Dogs" };
 const AMENITIES = {

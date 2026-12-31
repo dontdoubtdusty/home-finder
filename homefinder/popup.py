@@ -9,7 +9,7 @@ from html import escape
 from pathlib import Path
 from typing import List
 
-HEADINGS = ("NEW", "PRICE CHANGED", "NO LONGER LISTED")
+HEADINGS = ("NOW IN YOUR BUDGET", "NEW", "PRICE CHANGED", "NO LONGER LISTED")
 ICON = Path(__file__).resolve().parent.parent / "desktop" / "icon.png"
 
 

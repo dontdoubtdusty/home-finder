@@ -8,11 +8,14 @@ Deal signals (each listed in ``flags`` when it fires):
 * price_drop    - current price is at least ``price_drop_min_pct`` under the
                   highest price recorded for the listing.
 * stale         - on the market at least ``stale_days`` (negotiation leverage).
+* old           - on the market more than ``old_days``. It may be a dead page or a
+                  building that always advertises, so it earns no points: call first.
 * cheapest_site - the same unit is listed on several sites and this is the
                   cheapest copy.
 
 The score is roughly "percent of value": percent below market + percent of price
-drops + small bonuses for staleness, cross-site savings and preferred amenities.
+drops + small bonuses for staleness, cross-site savings and preferred amenities,
+plus or minus what a place's real monthly costs differ from the estimates (costs.py).
 """
 from __future__ import annotations
 
@@ -20,6 +23,7 @@ from datetime import date
 from statistics import median
 from typing import Any, Dict, List, Optional, Tuple
 
+from . import costs as C
 from .dedupe import group_duplicates
 from .geo import miles_between
 
@@ -71,6 +75,14 @@ def check_filters(l: Dict[str, Any], f: Dict[str, Any]) -> Tuple[bool, List[str]
     return True, unknowns
 
 
+def is_almost(l: Dict[str, Any], f: Dict[str, Any]) -> bool:
+    """Fits everything except the max rent, which it misses by at most ``almost_over``."""
+    top = f.get("rent_max")
+    if not top or not top < l["price"] <= top + (f.get("almost_over") or 0):
+        return False
+    return check_filters(l, dict(f, rent_max=None))[0]
+
+
 def _near(a: Dict[str, Any], b: Dict[str, Any], limit: float) -> bool:
     d = miles_between(a.get("latitude"), a.get("longitude"),
                       b.get("latitude"), b.get("longitude"))
@@ -82,7 +94,8 @@ def _comp_value(l: Dict[str, Any], use_sqft: bool) -> float:
 
 
 def score_listings(listings: List[Dict[str, Any]], cfg: Dict[str, Any],
-                   today: Optional[str] = None) -> List[Dict[str, Any]]:
+                   today: Optional[str] = None,
+                   costs: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
     """Annotate and return listings inside the search radius, best deals first.
 
     Listings outside the radius are dropped. Listings failing filters are kept
@@ -163,7 +176,9 @@ def score_listings(listings: List[Dict[str, Any]], cfg: Dict[str, Any],
         )
         dom = _days_between(listed, today) or 0
         l["days_on_market"] = dom
-        if dom >= sc["stale_days"]:
+        if dom > sc["old_days"]:
+            flags.append("old")
+        elif dom >= sc["stale_days"]:
             flags.append("stale")
             score += min(dom / sc["stale_days"], 3) * 2
 
@@ -187,9 +202,14 @@ def score_listings(listings: List[Dict[str, Any]], cfg: Dict[str, Any],
         # --- Filters & preferences ------------------------------------------
         passes, unknowns = check_filters(l, filters)
         l["passes_filters"] = passes
+        l["almost"] = is_almost(l, filters)
+        l["over_budget"] = bool(filters.get("rent_max")) and l["price"] > filters["rent_max"]
         l["unknown"] = unknowns
         if preferred and l.get("amenities"):
             score += 2 * len(preferred & set(l["amenities"]))
+
+        if costs is not None:
+            score += C.apply(l, costs)
 
         l["flags"] = flags
         l["score"] = round(score, 1)

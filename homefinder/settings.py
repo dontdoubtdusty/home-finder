@@ -53,6 +53,7 @@ def current(cfg: Dict[str, Any]) -> Dict[str, Any]:
     return {
         "latitude": s["latitude"], "longitude": s["longitude"], "radius_miles": s["radius_miles"],
         "rent_min": f.get("rent_min") or 0, "rent_max": f.get("rent_max"),
+        "almost_over": f.get("almost_over") or 0,
         "beds": beds, "beds_min": f.get("beds_min") or 0,
         "baths_min": f.get("baths_min") or 0,
         "pets": list(f.get("pets") or []),
@@ -96,6 +97,7 @@ def validate(payload: Dict[str, Any]) -> Dict[str, Any]:
     rent_max = _num(payload.get("rent_max"), "Max rent", 0, 100000, allow_none=True)
     if rent_max is not None and rent_max < rent_min:
         raise SettingsError("Max rent must be at least the min rent")
+    almost_over = _num(payload.get("almost_over", 100), "Almost list", 0, 1000)
     required = _subset(payload.get("amenities_required", []), AMENITIES, "must-have amenities")
     preferred = [a for a in _subset(payload.get("amenities_preferred", []), AMENITIES,
                                     "nice-to-have amenities") if a not in required]
@@ -111,6 +113,7 @@ def validate(payload: Dict[str, Any]) -> Dict[str, Any]:
         "filters": {
             "rent_min": rent_min,
             "rent_max": rent_max,
+            "almost_over": almost_over,
             "beds": _subset(payload.get("beds", []), BEDS, "bedroom choices"),
             "beds_min": 0,  # the bedroom choices replace the old minimum
             "baths_min": _num(payload.get("baths_min") or 0, "Bathrooms", 0, 10),
@@ -121,3 +124,19 @@ def validate(payload: Dict[str, Any]) -> Dict[str, Any]:
         },
         "scoring": dict(PRESETS[preset]),
     }
+
+
+def set_rent_max(cfg: Dict[str, Any], amount: Any) -> None:
+    """Change only the max rent, leaving every other saved choice alone."""
+    cur = current(cfg)
+    cur.pop("options")
+    cur["rent_max"] = _num(amount, "Max rent", 1, 100000, allow_none=True)
+    if cur["rent_max"] is not None and cur["rent_min"] > cur["rent_max"]:
+        cur["rent_min"] = 0
+    custom = cur["deal_preset"] == "custom"
+    if custom:
+        cur["deal_preset"] = "balanced"
+    overrides = validate(cur)
+    if custom:  # keep hand-tuned deal settings from config.yaml
+        overrides["scoring"] = {k: cfg["scoring"][k] for k in PRESETS["balanced"]}
+    save_overrides(Path(cfg["settings_file"]), overrides)

@@ -1,7 +1,7 @@
 // Service worker: makes the app installable and lets it open offline.
 // Listing data is cached separately by Firestore's offline cache.
 // Bump VERSION whenever app files change so phones pick up the update.
-const VERSION = "hf-v1";
+const VERSION = "hf-v2";
 const SHELL = [
   "./", "index.html", "styles.css", "app.js", "firebase-config.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png",

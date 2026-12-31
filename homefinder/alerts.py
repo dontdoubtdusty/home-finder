@@ -41,18 +41,27 @@ def snapshot(scored: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
             for l in scored if l["passes_filters"]}
 
 
+def over_prices(scored: List[Dict[str, Any]]) -> Dict[str, float]:
+    """Prices of the places over budget, so a later drop into it can be told apart from "new"."""
+    return {l["id"]: l["price"] for l in scored if l.get("over_budget")}
+
+
 def compare(old: Dict[str, Dict[str, Any]], scored: List[Dict[str, Any]],
-            active_ids: Set[str]) -> Dict[str, List[Tuple[Dict[str, Any], Any]]]:
-    """Sort the differences into new, price changed and gone.
+            active_ids: Set[str], old_over: Optional[Dict[str, float]] = None) -> Dict[str, List[Tuple[Dict[str, Any], Any]]]:
+    """Sort the differences into dropped into budget, new, price changed and gone.
 
     A listing that left the matches only because the search settings changed is
     not reported.
     """
-    out: Dict[str, List[Tuple[Dict[str, Any], Any]]] = {"new": [], "price": [], "gone": []}
+    out: Dict[str, List[Tuple[Dict[str, Any], Any]]] = {"dropped": [], "new": [], "price": [], "gone": []}
     by_id = {l["id"]: l for l in scored}
     for l in scored:
         if l["passes_filters"] and l["id"] not in old:
-            out["new"].append((l, None))
+            was_price = (old_over or {}).get(l["id"])
+            if was_price is not None and l["price"] < was_price:
+                out["dropped"].append((l, was_price))
+            else:
+                out["new"].append((l, None))
     for id_, was in old.items():
         now = by_id.get(id_)
         if id_ not in active_ids:
@@ -79,6 +88,8 @@ def describe(l: Dict[str, Any], old_price: Optional[float] = None) -> str:
     lines = [title(l), "  " + ", ".join(facts)]
     if not l["passes_filters"]:
         lines.append("  No longer matches your search")
+    if "old" in l.get("flags", []):
+        lines.append(f"  Listed {l['days_on_market']} days: call first, it may be gone")
     if l.get("unknown"):
         lines.append("  Not stated, ask about: " + ", ".join(l["unknown"]))
     link = l.get("url") or "https://www.google.com/search?q=" + quote_plus(f"{title(l)} {l.get('state') or ''} rent")
@@ -89,15 +100,18 @@ def describe(l: Dict[str, Any], old_price: Optional[float] = None) -> str:
 def compose(changes: Dict[str, List[Tuple[Dict[str, Any], Any]]],
             first: bool) -> Optional[Tuple[str, str]]:
     """(subject, body), or None when there is nothing to say."""
-    new, price, gone = changes["new"], changes["price"], changes["gone"]
+    new, price, gone, dropped = (changes[k] for k in ("new", "price", "gone", "dropped"))
     if first:
         body = ["Daily home search is on. You'll get a pop-up only when something changes.",
                 f"Matching your search right now: {len(new)}"]
         body += [describe(l) for l, _ in new]
         return "Home search: daily search is on", "\n\n".join(body) + "\n"
-    if not (new or price or gone):
+    if not (new or price or gone or dropped):
         return None
     parts, body = [], []
+    if dropped:
+        parts.append(f"{len(dropped)} dropped into your budget")
+        body += ["NOW IN YOUR BUDGET"] + [describe(l, was) for l, was in dropped]
     if new:
         parts.append(f"{len(new)} new")
         body += ["NEW"] + [describe(l) for l, _ in new]
@@ -118,11 +132,13 @@ def run_alerts(state_path: Path, scored: List[Dict[str, Any]], active_ids: Set[s
     """
     today = today or date.today().isoformat()
     state = load_state(state_path)
-    mail = compose(compare((state or {}).get("listings", {}), scored, active_ids), state is None)
+    changes = compare((state or {}).get("listings", {}), scored, active_ids, (state or {}).get("over"))
+    mail = compose(changes, state is None)
+    now = {"listings": snapshot(scored), "over": over_prices(scored)}
     if mail:
         send(*mail)
     warned = (state or {}).get("warned_for")
-    save_state(state_path, {"listings": snapshot(scored), "warned_for": warned})
+    save_state(state_path, dict(now, warned_for=warned))
 
     # Silence should mean "no changes", so say so when searches have been failing.
     if last_search and warned != last_search:
@@ -131,6 +147,6 @@ def run_alerts(state_path: Path, scored: List[Dict[str, Any]], active_ids: Set[s
             subject = "Home search: searches are not working"
             send(subject, f"The last successful RentCast search was {last_search}, {days} days ago.\n"
                           "Details are in data/daily.log in the home-finder folder.\n")
-            save_state(state_path, {"listings": snapshot(scored), "warned_for": last_search})
+            save_state(state_path, dict(now, warned_for=last_search))
             return mail[0] if mail else subject
     return mail[0] if mail else None

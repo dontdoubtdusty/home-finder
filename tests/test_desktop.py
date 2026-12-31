@@ -103,29 +103,44 @@ class DesktopSettingsTest(DesktopServerTest):
         again = json.loads(self.req("/api/settings", token=t)[1])
         self.assertEqual((again["beds"], again["rent_max"], again["radius_miles"]), ([0, 1], 650, 12))
 
-    def test_budget_calc_save_apply(self):
+    def test_max_rent_changes_nothing_else(self):
         t = self.app.token
-        b = {"earners": [{"gross": 2400, "gross_period": "month", "take_home": 2000}],
-             "bills": [{"name": "Car", "amount": 200}], "utilities": 100, "savings": 2000}
-        code, res = self.post_json("/api/budget", {"action": "calc", "budget": b}, t)
-        self.assertEqual(code, 200)
-        self.assertEqual(res["result"]["budget"], 600)  # 720 - 100 = 620 -> 600
-        self.assertFalse(self.app.budget_path().exists())  # calc doesn't save
+        before = json.loads(self.req("/api/settings", token=t)[1])
+        for amount, saved in ((650, 650), ("", None), ("725", 725)):
+            code, res = self.post_json("/api/maxrent", {"amount": amount}, t)
+            self.assertEqual((code, res["saved"]), (200, True))
+            for _ in range(50):
+                if not self.app.job["running"]:
+                    break
+                time.sleep(0.1)
+            self.assertEqual(json.loads(self.req("/api/settings", token=t)[1]), dict(before, rent_max=saved))
+        for bad in ("abc", -5, 0):
+            self.assertEqual(self.post_json("/api/maxrent", {"amount": bad}, t)[0], 400)
+        self.assertEqual(self.req("/api/maxrent", "POST")[0], 403)
 
-        code, res = self.post_json("/api/budget", {"action": "apply", "budget": b}, t)
-        self.assertEqual((code, res["applied"]), (200, 600))
+    def test_art_needs_the_token_and_stays_in_its_folder(self):
+        t = self.app.token
+        self.assertEqual(self.req("/art/tiles.webp")[0], 403)
+        self.assertEqual(self.req("/art/tiles.webp", token=t)[1][:4], b"RIFF")
+        self.assertEqual(self.req("/fonts/nunito.woff2", token=t)[1][:4], b"wOF2")
+        for bad in ("/art/nope.webp", "/art/../index.html", "/art/..%2findex.html", "/art/"):
+            self.assertEqual(self.req(bad, token=t)[0], 404, bad)
+
+    def test_costs_and_sites(self):
+        t = self.app.token
+        code, res = self.post_json("/api/costs", {"id": "a", "place": {"utilities": 80}}, t)
+        self.assertEqual((code, res["saved"]), (200, True))
         for _ in range(50):
             if not self.app.job["running"]:
                 break
             time.sleep(0.1)
-        self.assertEqual(json.loads(self.req("/api/settings", token=t)[1])["rent_max"], 600)
-        stored = json.loads(self.req("/api/budget", token=t)[1])
-        self.assertEqual(stored["result"]["budget"], 600)
-        self.assertEqual(stored["budget"]["earners"][0]["name"], "Person 1")
-
-        code, res = self.post_json("/api/budget", {"action": "apply", "budget": {"earners": [{}]}}, t)
-        self.assertEqual(code, 400)  # no income -> can't apply
-        self.assertEqual(self.req("/api/budget", token="nope")[0], 403)
+        self.assertEqual(json.loads(self.req("/api/costs", token=t)[1])["places"], {"a": {"utilities": 80}})
+        self.assertEqual(self.post_json("/api/costs", {"id": "a", "place": {"utilities": "x"}}, t)[0], 400)
+        code, res = self.post_json("/api/sites", {"site": "zillow"}, t)
+        self.assertEqual((code, list(res["opened"])), (200, ["zillow"]))
+        self.assertEqual(self.post_json("/api/sites", {"site": "nope"}, t)[0], 400)
+        for path in ("/api/costs", "/api/sites"):
+            self.assertEqual(self.req(path)[0], 403)
 
     def test_settings_rejects_bad_input_and_no_token(self):
         self.assertEqual(self.post_json("/api/settings", {"beds": [9]}, self.app.token)[0], 400)

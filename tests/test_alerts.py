@@ -44,6 +44,20 @@ class AlertTest(unittest.TestCase):
         self.assertIn("2 Elm St, Town (was $500)", body)
         self.assertNotIn("4 Elm St", body)
 
+    def test_drop_into_budget(self):
+        over = dict(item("1", 750, passes=False), over_budget=True)
+        self.run_day([over, item("2", 600)])
+        self.assertIsNone(self.run_day([over, item("2", 600)]))
+        subject = self.run_day([dict(item("1", 690), flags=["old"], days_on_market=200), item("2", 600)])
+        self.assertEqual(subject, "Home search: 1 dropped into your budget")
+        self.assertIn("NOW IN YOUR BUDGET", self.sent[-1][1])
+        self.assertIn("$690/month (down from $750)", self.sent[-1][1])
+        self.assertIn("Listed 200 days: call first", self.sent[-1][1])
+
+    def test_higher_limit_is_not_a_drop(self):
+        self.run_day([dict(item("1", 750, passes=False), over_budget=True)])
+        self.assertIn("1 new", self.run_day([item("1", 750)]))
+
     def test_price_rises_out_of_search(self):
         self.run_day([item("1", 600)])
         self.run_day([item("1", 800, passes=False)])

@@ -14,8 +14,8 @@
     --berry: #9b4dca; --ok: #2f8a57; --on-pink: #ffffff;
     --r-best: #d6336c; --r-good: #ffaac8; --r-ok: #ffe4ee;
     --shadow: 0 8px 24px rgba(214, 51, 108, .12); --shadow-sm: 0 2px 8px rgba(214, 51, 108, .08);
-    --font: "Segoe UI Variable Text", "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
-    --font-display: "Segoe UI Variable Display", "Segoe UI", Roboto, system-ui, sans-serif;
+    --font: Nunito, "Segoe UI Variable Text", "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+    --font-display: Grandstander, "Segoe UI Variable Display", "Segoe UI", Roboto, system-ui, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -62,12 +62,25 @@
   .head-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .pill { background: var(--soft); color: var(--pink-strong); border-radius: 999px; padding: 6px 12px;
           font-size: 12.5px; font-weight: 600; }
+  .hero { min-height: 136px; padding: 12px 24px; border-bottom: 0; overflow: hidden; isolation: isolate; background: var(--soft); }
+  .scene { position: absolute; inset: 0; z-index: -1; background: var(--scene) right var(--scene-y, 80%) / cover no-repeat; }
+  .scene::after { content: ""; position: absolute; inset: 0;
+                  background: linear-gradient(90deg, var(--panel) 0%, color-mix(in srgb, var(--panel) 82%, transparent) 34%, transparent 62%); }
+  .hero .logo { width: 108px; height: 108px; background: none; box-shadow: none; border-radius: 0; object-fit: contain; }
+  .hero h1 { font-size: 32px; font-weight: 800; } .hero .sub { color: var(--text); font-size: 13.5px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .hero .head-right { align-self: flex-end; }
+  @media (prefers-color-scheme: dark) { .scene { filter: brightness(.62) saturate(.9); } .scene::after { filter: brightness(1.6); } } .hero .pill { background: var(--panel); box-shadow: var(--shadow-sm); }
+  .hero .btn.primary { padding: 12px 22px; font-size: 15.5px; box-shadow: var(--shadow); }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 20px; background: var(--panel);
+           border-bottom: 2px solid var(--line); position: relative; z-index: 400; }
   .btn { border: 2px solid var(--line); background: var(--panel); color: var(--text); border-radius: 999px;
          padding: 8px 16px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
   .btn:hover { border-color: var(--pink); }
   .btn.primary { background: var(--pink-strong); border-color: var(--pink-strong); color: var(--on-pink); box-shadow: var(--shadow-sm); }
   .btn.primary:hover { filter: brightness(1.06); }
   .btn:disabled { opacity: .55; cursor: default; }
+  .btn.small { padding: 5px 13px; font-size: 13.5px; } .btn.small svg { width: 15px; height: 15px; }
   .btn svg { width: 18px; height: 18px; }
 
   /* Medians + controls */
@@ -77,7 +90,7 @@
   .stat b { color: var(--pink-strong); font-variant-numeric: tabular-nums; font-size: 15px; }
   .controls label { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 13.5px; }
   .controls input[type=number], .controls select {
-    width: 120px; padding: 7px 10px; border: 2px solid var(--line); border-radius: 12px;
+    width: 104px; padding: 7px 10px; border: 2px solid var(--line); border-radius: 12px;
     background: var(--panel); color: var(--text); font: inherit; }
   .controls input[type=checkbox] { accent-color: var(--pink-strong); width: 16px; height: 16px; }
   .chip { border: 2px solid var(--line); background: var(--panel); color: var(--text);
@@ -87,7 +100,8 @@
 
   /* Main */
   main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 16px; padding: 16px 20px 20px; }
-  #mapWrap { border-radius: 22px; overflow: hidden; border: 3px solid var(--panel); box-shadow: var(--shadow); min-height: 420px; }
+  #affChip { position: absolute; top: 12px; right: 12px; z-index: 450; box-shadow: var(--shadow-sm); font-weight: 600; }
+  #mapWrap { position: relative; border-radius: 22px; overflow: hidden; border: 3px solid var(--panel); box-shadow: var(--shadow); min-height: 420px; }
   #map { height: 100%; }
   #list { overflow-y: auto; padding: 2px 6px 2px 2px; }
   .card { background: var(--panel); border: 2px solid var(--line); border-radius: 20px; padding: 14px 16px;
@@ -151,27 +165,26 @@
 
   /* Splash */
   #splash { position: fixed; inset: 0; z-index: 5000; display: grid; place-items: center; cursor: pointer;
-            background: radial-gradient(circle at 50% 40%, #ffe4ee 0%, #ffb8d0 55%, #ff8db5 100%);
+            background: radial-gradient(circle at 50% 45%, rgba(255,240,245,.96) 0%, rgba(255,205,222,.72) 45%, rgba(255,150,188,.35) 100%), var(--scene) center / cover;
             transition: opacity .45s ease, transform .45s ease; overflow: hidden; }
   #splash.out { opacity: 0; transform: scale(1.06); pointer-events: none; }
   .splash-inner { text-align: center; color: #3a2a31; position: relative; z-index: 1; }
-  .splash-logo { width: 150px; height: 150px; margin: 0 auto 18px; border-radius: 40px; background: #fff;
-                 display: grid; place-items: center; box-shadow: 0 16px 40px rgba(214, 51, 108, .35);
+  .splash-logo { width: 230px; height: 230px; margin: 0 auto 6px; filter: drop-shadow(0 18px 22px rgba(120, 40, 70, .35));
                  animation: hopin .9s cubic-bezier(.3, 1.5, .5, 1) both; }
-  .splash-logo svg { animation: wiggle 1.6s ease-in-out .9s infinite; }
+  .splash-logo img { animation: wiggle 1.6s ease-in-out .9s infinite; }
   .splash-inner h1 { margin: 0; font: 800 40px/1.1 var(--font-display); letter-spacing: -.01em;
                      animation: rise .6s ease .35s both; }
   .splash-inner h1 .heart { color: #e60026; display: inline-block; animation: beat 1s ease-in-out 1s infinite; }
   .splash-inner p { margin: 8px 0 18px; font-size: 16px; color: #8c4a64; animation: rise .6s ease .55s both; }
   .splash-inner .hearts { animation: rise .6s ease .7s both; }
-  .floaty { position: absolute; bottom: -40px; font-size: 22px; opacity: .8; animation: floatup linear infinite; }
+  .floaty { position: absolute; bottom: -60px; opacity: .95; animation: floatup linear infinite; }
   @keyframes hopin { 0% { transform: translateY(40px) scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
   @keyframes rise { 0% { transform: translateY(14px); opacity: 0; } 100% { transform: none; opacity: 1; } }
   @keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
   @keyframes beat { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.25); } }
   @keyframes floatup { 0% { transform: translateY(0) rotate(0); } 100% { transform: translateY(-110vh) rotate(40deg); } }
   @media (prefers-reduced-motion: reduce) {
-    .splash-logo, .splash-logo svg, .splash-inner h1, .splash-inner h1 .heart, .splash-inner p, .splash-inner .hearts, .floaty, .bounce { animation: none !important; }
+    .splash-logo, .splash-logo img, .splash-inner h1, .splash-inner h1 .heart, .splash-inner p, .splash-inner .hearts, .floaty, .bounce { animation: none !important; }
     .floaty { display: none; }
     .btn:active, .chip:active, .pick button:active { transform: none; }
   }
@@ -180,41 +193,11 @@
   .btn.step .num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
                    background: var(--pink-strong); color: var(--on-pink); font-size: 12.5px; font-weight: 700; }
   .btn.step b { color: var(--pink-strong); }
-  .tag.movein { color: var(--muted); font-weight: 500; }
-  .tag.movein.over { color: var(--bow-dark); font-weight: 700; }
-  .tag.over-budget { color: var(--bow-dark); }
 
-  /* Budget screen */
-  .rows { display: grid; gap: 8px; }
-  .brow { display: grid; gap: 8px; align-items: end; }
-  .brow.earner { grid-template-columns: minmax(90px, 1.1fr) minmax(120px, 1.3fr) 92px minmax(120px, 1.3fr) 36px; }
-  .brow.bill { grid-template-columns: minmax(120px, 2fr) minmax(110px, 1fr) 36px; }
-  .brow label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); min-width: 0; }
-  .brow input[type=text], .brow select, .field select {
-    border: 2px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text);
-    font: inherit; padding: 8px 10px; min-width: 0; width: 100%; }
-  .brow .money input { width: 100%; }
-  .brow .money { min-width: 0; }
-  .xbtn { border: 0; background: var(--soft); color: var(--pink-strong); width: 36px; height: 38px; border-radius: 12px; cursor: pointer; font-size: 16px; }
-  .addbtn { justify-self: start; border: 2px dashed var(--pink); background: transparent; color: var(--pink-strong);
-            border-radius: 999px; padding: 6px 14px; cursor: pointer; font-weight: 600; }
-  .fields { display: flex; flex-wrap: wrap; gap: 12px; }
+  .maxrent { display: flex; align-items: center; gap: 8px; font: 700 17px var(--font-display); }
+  .maxrent .money { border-color: var(--pink); background: var(--soft); }
+  .maxrent input { width: 84px; font: 700 18px var(--font-display); }
   .field { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
-  .results { padding: 12px 24px; background: var(--soft); border-top: 2px solid var(--line); display: grid; gap: 8px; }
-  .methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
-  .method { background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 8px 12px; }
-  .method.low { border-color: var(--pink-strong); }
-  .method .m-label { font-size: 12px; color: var(--muted); }
-  .method .m-amt { font: 700 18px var(--font-display); font-variant-numeric: tabular-nums; }
-  .method .m-how { font-size: 11.5px; color: var(--muted); }
-  .bigbudget { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-  .bigbudget .amt { font: 800 28px var(--font-display); color: var(--pink-strong); font-variant-numeric: tabular-nums; }
-  .movein-line { font-size: 13px; }
-  .movein-line.warn { color: var(--bow-dark); font-weight: 600; }
-  @media (max-width: 640px) {
-    .brow.earner { grid-template-columns: 1fr 1fr; }
-    .brow.earner .xbtn { grid-column: 2; justify-self: end; }
-  }
 
   /* When to move */
   .now-banner { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 18px;
@@ -234,7 +217,7 @@
   .month[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--text); }
   .month.now .mn::after { content: " •"; }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
-  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -1px; margin-right: 4px; }
+  .legend i:not(.tile) { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -1px; margin-right: 4px; }
   .month-detail { border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; min-height: 96px; }
   .month-detail h4 { margin: 0 0 4px; font: 700 16px var(--font-display); }
   .month-detail ul { margin: 6px 0 0; padding: 0; list-style: none; }
@@ -276,10 +259,46 @@
   .row { font-size: 13px; color: var(--muted); }
   .aff .acts { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; margin-top: 2px; }
   .aff .acts button { border: 0; background: none; color: var(--pink-strong); font: inherit; padding: 0; cursor: pointer; text-decoration: underline; }
-  .aff-pin { width: 26px; height: 26px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); background: var(--berry);
-             border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); display: grid; place-items: center; }
-  .aff-pin span { transform: rotate(45deg); font-size: 13px; line-height: 1; }
   .kinds { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+  /* Clay tiles: one sheet, six across (claude/art/build-tiles.py) */
+  .tile { display: inline-block; width: var(--s, 26px); height: var(--s, 26px); flex: none; vertical-align: middle;
+          background: var(--tiles) calc(var(--c) * var(--s, 26px) * -1) calc(var(--r) * var(--s, 26px) * -1) / calc(var(--s, 26px) * 6) auto no-repeat; }
+  .btn .tile, .chip .tile { margin: -4px 0; }
+  .glyph { width: 13px; height: 13px; vertical-align: -1px; }
+
+  /* Real monthly cost */
+  .cost { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding: 8px 12px;
+          border-radius: 14px; background: var(--bg); border: 2px solid var(--line); font-size: 13px; }
+  .cost b { font: 700 16px var(--font-display); font-variant-numeric: tabular-nums; }
+  .cost .sub { flex: 1; min-width: 150px; }
+  .costbtn { border: 0; background: none; color: var(--pink-strong); font: inherit; font-weight: 600; padding: 4px 0;
+             cursor: pointer; text-decoration: underline; }
+  .cost-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 4px 0 14px; }
+  .cost-fields .field { min-width: 0; } .cost-fields .money input { width: 100%; min-width: 0; }
+  .dialog h3 { margin: 14px 0 2px; font: 700 15px var(--font-display); }
+  .cost-err { color: var(--bow-dark) !important; font-weight: 600; }
+
+  /* Almost list */
+  .almost-head { margin: 22px 2px 10px; padding-top: 14px; border-top: 3px dotted var(--pink); }
+  .almost-head h2 { margin: 0; font: 700 18px var(--font-display); }
+  .tag.almost { color: var(--berry); } .tag.old { color: var(--yellow-text);
+    background: color-mix(in srgb, var(--yellow) 22%, var(--panel)); }
+
+  /* Look here too */
+  .dialog .look-tip { color: var(--text); margin: 6px 0 12px; padding: 10px 14px; border-radius: 16px; background: var(--soft); }
+  .looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+  .look { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 20px;
+          border: 2px solid color-mix(in srgb, var(--c) 45%, var(--panel)); background: color-mix(in srgb, var(--c) 10%, var(--panel)); }
+  .look h3 { margin: 0; font: 700 17px var(--font-display); }
+  .look p { margin: 0; font-size: 13.5px; color: var(--text); flex: 1; }
+  .look .foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+  .look a.btn { text-decoration: none; }
+  .scam { margin: 14px 0 8px; padding: 12px 16px; border-radius: 16px; border: 2px dashed var(--bow-dark); }
+  .scam h3 { margin: 0 0 4px; font: 700 15px var(--font-display); color: var(--bow-dark); }
+  .scam ul { margin: 0; padding-left: 20px; }
+
+  .kinds li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; }
 
   /* Settings screen */
   .summary-chip { background: var(--soft); border-color: var(--pink); color: var(--pink-strong); font-weight: 600; }
@@ -322,59 +341,62 @@
 <body>
 <div id="splash" role="presentation" title="Click to skip">
   <div class="splash-inner">
-    <div class="splash-logo">
-      <svg viewBox="0 0 64 40" width="104" height="65" aria-hidden="true"><path d="M32 20C22 6 6 2 4 12s6 22 28 8zM32 20C42 6 58 2 60 12s-6 22-28 8z" fill="#e60026" stroke="#b0001e" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="32" cy="20" rx="7" ry="8" fill="#e60026" stroke="#fff" stroke-width="2.5"/></svg>
-    </div>
-    <h1>Bebe's Home Search <span class="heart">♥</span></h1>
+    <div class="splash-logo"><img data-art="home" width="230" height="230" alt=""></div>
+    <h1>Bebe's Home Search</h1>
     <p id="splashMsg">finding the cutest deals…</p>
     <div class="hearts" aria-hidden="true"><span></span><span></span><span></span></div>
   </div>
 </div>
-<header>
-  <div class="logo" aria-hidden="true">
-    <svg viewBox="0 0 64 40" width="40" height="26"><path d="M32 20C22 6 6 2 4 12s6 22 28 8zM32 20C42 6 58 2 60 12s-6 22-28 8z" fill="#e60026" stroke="#b0001e" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="32" cy="20" rx="7" ry="8" fill="#e60026" stroke="#fff" stroke-width="2.5"/></svg>
-  </div>
+<header class="hero">
+  <div class="scene" aria-hidden="true"></div>
+  <img class="logo" data-art="home" alt="">
   <div class="title">
-    <h1>Bebe's Home Search <span class="heart" aria-hidden="true">♥</span></h1>
+    <h1>Bebe's Home Search</h1>
     <div class="sub" id="sub">Loading…</div>
+    <div class="stats" id="summary"></div>
   </div>
   <div class="head-right">
     <span class="pill" id="usage" hidden></span>
-    <button class="iconbtn" id="muteBtn" data-quiet title="Sounds on/off" aria-label="Sounds on" aria-pressed="false">🔊</button>
-    <button class="btn" id="whenBtn" title="Best and worst times to move in around here">📅 When to move</button>
-    <button class="btn" id="affBtn" title="Income-based and income-restricted apartments nearby">🏡 Income-based</button>
-    <button class="btn step" id="budgetBtn" hidden><span class="num">1</span> Budget <b id="budgetAmt"></b></button>
-    <button class="btn step" id="settingsBtn" hidden><span class="num">2</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-      Search</button>
-    <button class="btn" id="rescoreBtn" hidden title="Recalculate deals from saved listings (no API use)">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Re-rank</button>
+    <button class="iconbtn" id="muteBtn" data-quiet title="Sounds on/off" aria-label="Sounds on" aria-pressed="false"></button>
     <button class="btn primary" id="refreshBtn" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
       Find new listings</button>
   </div>
 </header>
 
-<div class="bar" id="summary"></div>
+<nav class="tools" aria-label="Pages">
+  <label class="maxrent" title="The most you want to pay for rent each month">Max rent <span class="money"><span>$</span><input type="number" id="maxRent" step="25" min="0" inputmode="numeric" placeholder="Any"></span></label>
+  <button class="btn" id="settingsBtn" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      Search</button>
+  <button class="chip summary-chip" id="prefSummary" hidden title="Change search settings"></button>
+  <span class="spacer"></span>
+  <button class="btn" id="lookBtn" title="Other rental sites to check yourself">
+      <i class="tile" data-tile="magnifier" style="--s:26px"></i>
+      Look here too</button>
+  <button class="btn" id="affBtn" title="Income-based and income-restricted apartments nearby"><i class="tile" data-tile="apartment" style="--s:26px"></i>Income-based</button>
+  <button class="btn" id="whenBtn" title="Best and worst times to move in around here"><i class="tile" data-tile="calendar" style="--s:26px"></i>When to move</button>
+</nav>
 <div class="bar controls">
   <label><input type="checkbox" id="onlyMatch" checked> Only my must-haves</label>
-  <label>Max rent <input type="number" id="maxRent" step="50" min="0" placeholder="Any"></label>
-  <button class="chip summary-chip" id="prefSummary" hidden title="Change search settings"></button>
   <label>Sort <select id="sort">
     <option value="score">Best deal</option>
     <option value="price">Lowest price</option>
+    <option value="cost">Lowest real cost</option>
     <option value="below">Most below market</option>
     <option value="dom">Longest on market</option>
     <option value="distance">Closest</option>
   </select></label>
+  <button class="btn small" id="rescoreBtn" hidden title="Recalculate deals from saved listings (no API use)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Re-rank</button>
   <span class="spacer"></span>
   <span id="flagBtns" style="display:flex;gap:8px;flex-wrap:wrap"></span>
-  <button class="chip" id="affChip" aria-pressed="false" title="Show income-based apartments on the map">🏡 Income-based on map</button>
 </div>
 
 <main>
-  <div id="mapWrap"><div id="map"></div></div>
+  <div id="mapWrap"><div id="map"></div>
+    <button class="chip" id="affChip" aria-pressed="false" title="Show income-based apartments on the map"><i class="tile" data-tile="apartment" style="--s:22px"></i> Income-based homes</button></div>
   <div id="list"></div>
 </main>
 
@@ -389,7 +411,7 @@
 <div class="overlay" id="when" hidden>
   <div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="whenTitle">
     <div class="dlg-head">
-      <span style="font-size:28px" aria-hidden="true">📅</span>
+      <i class="tile" data-tile="calendar" style="--s:46px"></i>
       <div><h2 id="whenTitle" style="margin:0">Best &amp; worst times to move in</h2>
         <div class="sub">Christiansburg, Blacksburg &amp; Radford (the New River Valley)</div></div>
     </div>
@@ -458,7 +480,7 @@
 <div class="overlay" id="afford" hidden>
   <div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="affTitle">
     <div class="dlg-head">
-      <span style="font-size:28px" aria-hidden="true">🏡</span>
+      <i class="tile" data-tile="apartment" style="--s:46px"></i>
       <div><h2 id="affTitle" style="margin:0">Income-based apartments</h2>
         <div class="sub">Christiansburg, Blacksburg &amp; Radford · 2026 income limits</div></div>
     </div>
@@ -466,15 +488,15 @@
       <section class="set-section">
         <h3>Three kinds of help</h3>
         <ul class="kinds">
-          <li><b>🏡 Rent based on income</b> (HUD Section 8 buildings, senior and disability housing). You pay about <b>30% of your income</b>, whatever the apartment's normal rent is. These are usually the cheapest option, but waiting lists can be long.</li>
-          <li><b>🧾 Tax-credit apartments</b> (called LIHTC). Rent is capped and doesn't change with your income, but your household income must be <b>under a limit</b>, usually 60% of the area median.</li>
-          <li><b>🎫 Housing Choice Voucher</b> (Section 8 voucher). It pays part of the rent at a regular apartment whose landlord accepts vouchers. You pay about 30% of your income.</li>
+          <li><i class="tile" data-tile="apartment" style="--s:44px"></i><div><b>Rent based on income</b> (HUD Section 8 buildings, senior and disability housing). You pay about <b>30% of your income</b>, whatever the apartment's normal rent is. These are usually the cheapest option, but waiting lists can be long.</div></li>
+          <li><i class="tile" data-tile="receipt" style="--s:44px"></i><div><b>Tax-credit apartments</b> (called LIHTC). Rent is capped and doesn't change with your income, but your household income must be <b>under a limit</b>, usually 60% of the area median.</div></li>
+          <li><i class="tile" data-tile="ticket" style="--s:44px"></i><div><b>Housing Choice Voucher</b> (Section 8 voucher). It pays part of the rent at a regular apartment whose landlord accepts vouchers. You pay about 30% of your income.</div></li>
         </ul>
       </section>
 
       <section class="set-section">
         <h3>Do we qualify?</h3>
-        <p class="hint">Uses total yearly income <b>before taxes</b> for everyone who'll live there. Step 1's income is filled in for you. Nothing here is saved or sent anywhere.</p>
+        <p class="hint">Uses total yearly income <b>before taxes</b> for everyone who'll live there. Nothing here is saved or sent anywhere.</p>
         <div class="elig-form">
           <label>People in the household <select id="affSize"></select></label>
           <label>Yearly income before taxes <span class="money"><span>$</span><input id="affIncome" type="number" min="0" step="1000" inputmode="numeric"></span></label>
@@ -485,7 +507,7 @@
       </section>
 
       <section class="set-section">
-        <h3>🎫 Housing Choice Vouchers</h3>
+        <h3><i class="tile" data-tile="ticket" style="--s:32px"></i> Housing Choice Vouchers</h3>
         <p style="margin:0 0 6px"><b>Housing Connections, Inc.</b> (formerly Pembroke Management) runs the voucher program's Christiansburg office for Montgomery and Floyd counties.</p>
         <p class="row" style="margin:0">2955 Market St., Suite A, Christiansburg, VA 24073 · <a href="tel:+15403818101">(540) 381-8101</a> · weekdays 8:30–5 ·
           <a href="https://www.housingconnectionsva.org" target="_blank" rel="noopener">housingconnectionsva.org</a></p>
@@ -525,103 +547,73 @@
   </div>
 </div>
 
-<div class="overlay" id="budget" hidden>
-  <div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="budTitle">
-    <div class="dlg-head">
-      <span class="btn step" style="padding:0;border:0;background:none"><span class="num">1</span></span>
-      <div><h2 id="budTitle" style="margin:0">Let's figure out the budget</h2>
-        <div class="sub">This stays private on this PC. It's never uploaded or shared.</div></div>
-    </div>
+<div class="overlay" id="look" hidden>
+  <div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="lookTitle">
+    <div class="dlg-head"><i class="tile" data-tile="magnifier" style="--s:46px"></i><div><h2 id="lookTitle" style="margin:0">Look here too</h2>
+      <div class="sub">Places the daily search can't see. These sites have to be checked by hand.</div></div></div>
     <div class="dlg-scroll">
-      <section class="set-section">
-        <h3>💰 Income</h3>
-        <p class="hint"><b>Gross</b> = before taxes (on an offer letter or pay stub). <b>Take-home</b> = what actually lands in the bank each month.</p>
-        <div class="rows" id="earners"></div>
-        <button class="addbtn" id="addEarner" type="button">+ Add a person</button>
-      </section>
-      <section class="set-section">
-        <h3>🧾 Monthly bills</h3>
-        <p class="hint">Everything you pay each month besides rent and utilities, including a savings goal if you have one.</p>
-        <div class="rows" id="bills"></div>
-        <button class="addbtn" id="addBill" type="button">+ Add a bill</button>
-      </section>
-      <section class="set-section">
-        <h3>💡 Utilities</h3>
-        <p class="hint">Electric, gas, water, internet. Comes out of the rent budget. Apartments often run $100–250/month.</p>
-        <div class="fields"><label class="field">Per month <span class="money"><span>$</span><input id="budUtil" type="number" min="0" step="10" inputmode="numeric"></span></label></div>
-      </section>
-      <section class="set-section">
-        <h3>🔑 Move-in money</h3>
-        <p class="hint">Moving in usually costs the first month + a security deposit, plus any pet deposit and fees.</p>
-        <div class="fields">
-          <label class="field">Savings for moving <span class="money"><span>$</span><input id="budSavings" type="number" min="0" step="50" inputmode="numeric"></span></label>
-          <label class="field">Security deposit
-            <select id="budDeposit"><option value="0">None</option><option value="0.5">½ month's rent</option><option value="1" selected>1 month's rent</option><option value="1.5">1½ months' rent</option><option value="2">2 months' rent</option></select></label>
-          <label class="field">Pet deposit/fees <span class="money"><span>$</span><input id="budPet" type="number" min="0" step="25" inputmode="numeric"></span></label>
-          <label class="field">Other (app fees, movers) <span class="money"><span>$</span><input id="budOther" type="number" min="0" step="25" inputmode="numeric"></span></label>
-        </div>
-      </section>
+      <p class="look-tip" id="lookTip"></p>
+      <div class="looks" id="looks"></div>
+      <div class="scam"><h3>Before you send anyone money</h3><ul>
+        <li>A price far below everything nearby is the biggest warning sign.</li>
+        <li>See the place in person first. Never pay a deposit or a fee to get a viewing.</li>
+        <li>Search the address. The same place with another price or another owner's name is a bad sign.</li>
+      </ul></div>
     </div>
-    <div class="results" id="budResults" aria-live="polite"></div>
-    <div class="actions">
-      <span class="set-error" id="budError" role="alert"></span>
-      <button class="btn" id="budCancel">Close</button>
-      <button class="btn" id="budSave">Save</button>
-      <button class="btn primary" id="budApply">Use as budget → Step 2</button>
-    </div>
+    <div class="actions"><button class="btn primary" id="lookClose">Close</button></div>
   </div>
 </div>
 
 <div class="overlay" id="settings" hidden>
   <div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="setTitle">
     <div class="dlg-head">
-      <svg viewBox="0 0 64 40" width="40" height="25" aria-hidden="true"><path d="M32 20C22 6 6 2 4 12s6 22 28 8zM32 20C42 6 58 2 60 12s-6 22-28 8z" fill="#e60026"/><ellipse cx="32" cy="20" rx="7" ry="8" fill="#e60026" stroke="#fff" stroke-width="2.5"/></svg>
+      <i class="tile" data-tile="bow" style="--s:46px"></i>
       <div><h2 id="setTitle" style="margin:0">What are we looking for?</h2>
         <div class="sub">Changes apply as soon as you save.</div></div>
     </div>
     <div class="dlg-scroll">
       <section class="set-section">
-        <h3>🛏️ Bedrooms</h3>
+        <h3><i class="tile" data-tile="bed" style="--s:32px"></i> Bedrooms</h3>
         <p class="hint">Tap every size that works. Leave all off for any size.</p>
         <div class="pick big" id="setBeds"></div>
       </section>
       <section class="set-section">
-        <h3>💸 Monthly rent</h3>
-        <p class="hint" id="rentHint"></p>
+        <h3><i class="tile" data-tile="cash" style="--s:32px"></i> Monthly rent</h3>
         <div class="row-inputs">
           <label>From <span class="money"><span>$</span><input id="setRentMin" type="number" min="0" step="25" inputmode="numeric"></span></label>
           <label>Up to <span class="money"><span>$</span><input id="setRentMax" type="number" min="0" step="25" inputmode="numeric" placeholder="No limit"></span></label>
+          <label>Almost list: up to this much over <span class="money"><span>$</span><input id="setAlmost" type="number" min="0" max="1000" step="25" inputmode="numeric" placeholder="0 = off"></span></label>
         </div>
       </section>
       <section class="set-section">
-        <h3>🛁 Bathrooms</h3>
+        <h3><i class="tile" data-tile="bathtub" style="--s:32px"></i> Bathrooms</h3>
         <div class="pick" id="setBaths"></div>
       </section>
       <section class="set-section">
-        <h3>🐾 Pets that need to be allowed</h3>
+        <h3><i class="tile" data-tile="paw" style="--s:32px"></i> Pets that need to be allowed</h3>
         <div class="pick" id="setPets"></div>
       </section>
       <section class="set-section">
-        <h3>✅ Must-haves</h3>
+        <h3><i class="tile" data-tile="check" style="--s:32px"></i> Must-haves</h3>
         <p class="hint">Homes known not to have these are hidden.</p>
         <div class="pick" id="setRequired"></div>
       </section>
       <section class="set-section">
-        <h3>✨ Nice-to-haves</h3>
+        <h3><i class="tile" data-tile="star" style="--s:32px"></i> Nice-to-haves</h3>
         <p class="hint">These just move homes up the list.</p>
         <div class="pick" id="setPreferred"></div>
       </section>
       <section class="set-section">
-        <h3>❓ Homes that don't say</h3>
+        <h3><i class="tile" data-tile="question" style="--s:32px"></i> Homes that don't say</h3>
         <p class="hint">RentCast listings never say whether pets, parking or A/C are allowed.</p>
         <label class="toggle"><input type="checkbox" id="setExclude"> Hide homes that don't say (fewer results)</label>
       </section>
       <section class="set-section">
-        <h3>🎀 How picky are the deal tags?</h3>
+        <h3><i class="tile" data-tile="bow" style="--s:32px"></i> How picky are the deal tags?</h3>
         <div class="pick" id="setPreset"></div>
       </section>
       <section class="set-section">
-        <h3>📍 Where</h3>
+        <h3><i class="tile" data-tile="pin" style="--s:32px"></i> Where</h3>
         <p class="hint">Click the map to move the center. Drag the slider to change how far to look.</p>
         <div class="range-row"><input type="range" id="setRadius" min="1" max="25" step="1" aria-label="Search radius in miles"><output id="setRadiusOut"></output></div>
         <div id="setMap"></div>
@@ -630,7 +622,7 @@
     <div class="actions">
       <span class="set-error" id="setError" role="alert"></span>
       <button class="btn" id="setCancel">Cancel</button>
-      <button class="btn primary" id="setSave">Save ♥</button>
+      <button class="btn primary" id="setSave">Save</button>
     </div>
   </div>
 </div>
@@ -641,6 +633,21 @@
   const $ = (id) => document.getElementById(id);
   const TOKEN = new URLSearchParams(location.search).get("t");
   const DESKTOP = !!TOKEN && location.protocol.startsWith("http");
+  // Pictures live in dashboard/art; the desktop server wants the launch token on every request.
+  const TILES = ["calendar", "apartment", "receipt", "ticket", "piggy", "bulb", "key", "bed", "cash", "bathtub", "paw", "check",
+    "star", "question", "bow", "pin", "flower", "cat", "dog", "heart", "cloud", "cone", "magnifier", "mailbox"];
+  const place = (n) => `--c:${TILES.indexOf(n) % 6};--r:${Math.floor(TILES.indexOf(n) / 6)}`;
+  const tile = (n, size = 26) => `<i class="tile" aria-hidden="true" style="${place(n)};--s:${size}px"></i>`;
+  document.querySelectorAll("[data-tile]").forEach((t) => { t.style.cssText += ";" + place(t.dataset.tile); t.setAttribute("aria-hidden", "true"); });
+  const YES = '<svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const NO = '<svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  const artUrl = (name) => `art/${name}.webp` + (DESKTOP ? `?t=${encodeURIComponent(TOKEN)}` : "");
+  document.querySelectorAll("img[data-art]").forEach((i) => { i.src = artUrl(i.dataset.art); });
+  for (const n of ["Grandstander", "Nunito"]) {
+    const url = `fonts/${n.toLowerCase()}.woff2` + (DESKTOP ? `?t=${encodeURIComponent(TOKEN)}` : "");
+    document.fonts.add(new FontFace(n, `url("${url}")`, { weight: "200 900", display: "swap" }));
+  }
+  for (const n of ["scene", "tiles"]) document.documentElement.style.setProperty("--" + n, `url("${new URL(artUrl(n), location.href)}")`);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const money = (n) => n == null ? "?" : "$" + Math.round(n).toLocaleString();
@@ -697,17 +704,15 @@
   // --- Hearts & bows burst for big moments
   function burst(x, y, n = 22) {
     if (REDUCED) return;
-    const bits = ["♥", "♥", "🎀", "✨", "♥", "🌸"];
+    const bits = ["heart", "heart", "bow", "star", "heart", "flower"];
     for (let i = 0; i < n; i++) {
       const s = document.createElement("span");
       s.className = "burst";
-      s.textContent = bits[i % bits.length];
+      s.innerHTML = tile(bits[i % bits.length], 18 + Math.random() * 18);
       const a = Math.random() * Math.PI * 2, d = 80 + Math.random() * 140;
       s.style.setProperty("--x0", `${x}px`); s.style.setProperty("--y0", `${y}px`);
       s.style.setProperty("--x1", `${x + Math.cos(a) * d}px`); s.style.setProperty("--y1", `${y + Math.sin(a) * d - 40}px`);
       s.style.setProperty("--r", `${(Math.random() - 0.5) * 120}deg`);
-      s.style.color = ["#e60026", "#d6336c", "#ff8db5"][i % 3];
-      s.style.fontSize = `${14 + Math.random() * 14}px`;
       document.body.appendChild(s);
       setTimeout(() => s.remove(), 1200);
     }
@@ -729,11 +734,10 @@
       for (let i = 0; i < 14; i++) {
         const f = document.createElement("span");
         f.className = "floaty";
-        f.textContent = ["♥", "🎀", "✨", "♥", "🌸", "♥", "🏠"][i % 7];
+        f.innerHTML = tile(["heart", "bow", "star", "heart", "flower", "key", "cloud"][i % 7], 30 + Math.random() * 22);
         f.style.left = `${Math.random() * 100}%`;
         f.style.animationDuration = `${5 + Math.random() * 5}s`;
         f.style.animationDelay = `${-Math.random() * 6}s`;
-        f.style.color = ["#e60026", "#d6336c", "#fff"][i % 3];
         el.appendChild(f);
       }
     }
@@ -757,21 +761,7 @@
     };
   })();
 
-  // Count a number up/down to its new value (budget amount).
-  function countTo(el, to) {
-    const from = +(el.dataset.v || 0);
-    el.dataset.v = to;
-    if (REDUCED || from === to) { el.textContent = money(to) + "/mo"; return; }
-    const t0 = performance.now(), dur = 450;
-    const step = (t) => {
-      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      el.textContent = money(from + (to - from) * e) + "/mo";
-      if (k < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }
-
-  const FLAG_LABELS = { below_market: "♥ Below market", price_drop: "Price drop", stale: "Long on market", cheapest_site: "Cheapest across sites" };
+  const FLAG_LABELS = { below_market: "Below market", price_drop: "Price drop", stale: "Long on market", old: "Call first", cheapest_site: "Cheapest across sites" };
   const PINK = "#d6336c", BOW = "#e60026", GREY = "#c9a3b3";
 
   // --- desktop API (only when opened by the exe)
@@ -791,7 +781,6 @@
   }
 
   const state = { flags: new Set(), selected: null, D: null, map: null, layer: null, ring: null, markers: {} };
-  const BUD = { budget: null, result: null, has_pets: false };  // Step 1 data (desktop only)
 
   function bedsLabel(b) { return b == null ? "? bd" : b === 0 ? "Studio" : `${b} bd`; }
 
@@ -799,20 +788,24 @@
     const D = state.D;
     if (!D) { $("sub").textContent = "No listings yet"; $("summary").innerHTML = ""; return; }
     const nMatch = D.listings.filter((l) => l.passes_filters).length;
-    $("sub").textContent = `${nMatch} of ${D.listings.length} homes match · within ${D.center.radius_miles} mi · updated ${new Date(D.generated_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}`;
+    const nAlmost = D.listings.filter((l) => l.almost).length;
+    $("sub").textContent = `${nMatch} of ${D.listings.length} homes match${nAlmost ? ` · ${nAlmost} almost` : ""} · within ${D.center.radius_miles} mi · updated ${new Date(D.generated_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}`;
     $("summary").innerHTML = (D.summary || []).map((s) =>
       `<div class="stat">${esc(bedsLabel(s.beds))} usually <b>${money(s.median)}</b> <span class="sub">· ${s.count} homes</span></div>`).join("")
       || '<div class="sub">Area prices show up once there are listings.</div>';
   }
 
-  function visible() {
+  // The shown homes; almost = the separate list of homes just over the max rent.
+  function visible(almost = false) {
     const D = state.D; if (!D) return [];
-    const only = $("onlyMatch").checked, max = parseFloat($("maxRent").value);
+    // In the app the max rent is saved and already ranked in; opened from disk it only filters what is shown.
+    const only = $("onlyMatch").checked, max = DESKTOP ? NaN : parseFloat($("maxRent").value);
     const rows = D.listings.filter((l) =>
-      (!only || l.passes_filters) && (isNaN(max) || l.price <= max) &&
+      (almost ? only && l.almost : !only || l.passes_filters) && (isNaN(max) || l.price <= max) &&
       [...state.flags].every((f) => l.flags.includes(f)));
     const by = {
       score: (a, b) => b.score - a.score, price: (a, b) => a.price - b.price,
+      cost: (a, b) => (a.cost ? a.cost.total : a.price) - (b.cost ? b.cost.total : b.price),
       below: (a, b) => (b.pct_below_market ?? -1e9) - (a.pct_below_market ?? -1e9),
       dom: (a, b) => b.days_on_market - a.days_on_market,
       distance: (a, b) => (a.distance_miles ?? 1e9) - (b.distance_miles ?? 1e9),
@@ -837,18 +830,13 @@
     const tags = l.flags.map((f) => {
       let t = FLAG_LABELS[f] || f;
       if (f === "below_market") t += ` ${l.pct_below_market}%`;
+      if (f === "old") t = `Listed ${l.days_on_market} days: call first`;
       if (f === "price_drop") t += ` −${l.pct_price_drop}% (was ${money(l.peak_price)})`;
       if (f === "cheapest_site") t += ` · saves ${money(l.cross_site_spread)}`;
       return `<span class="tag ${esc(f)}">${esc(t)}</span>`;
     });
+    if (l.almost) tags.unshift(`<span class="tag almost">${money(l.price - state.D.filters.rent_max)} over your limit</span>`);
     l.unknown.forEach((u) => tags.push(`<span class="tag unknown">${esc(u)}?</span>`));
-    const bud = BUD.budget, res = BUD.result;
-    if (bud && res) {
-      if (res.budget != null && l.price > res.budget) tags.push(`<span class="tag over-budget">Over budget by ${money(l.price - res.budget)}</span>`);
-      const moveIn = l.price * (1 + bud.deposit_months) + bud.pet_deposit + bud.other_move_in;
-      const over = bud.savings > 0 && moveIn > bud.savings;
-      tags.push(`<span class="tag movein ${over ? "over" : ""}">Move-in ~${money(moveIn)}${over ? ` · ${money(moveIn - bud.savings)} more than saved` : ""}</span>`);
-    }
     const market = l.market_median != null
       ? `Similar homes nearby: ~${money(l.market_median)} (${l.comp_count} compared)`
       : `Not enough similar homes nearby to compare yet`;
@@ -856,23 +844,43 @@
       const u = safeUrl(o.url);
       return (u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(o.source)}</a>` : esc(o.source)) + " " + money(o.price);
     }).join(" · ")}</div>` : "";
-    return `<div class="card ${l.passes_filters ? "" : "dim"} ${state.selected === l.id ? "sel" : ""}" data-id="${esc(l.id)}">
+    return `<div class="card ${l.passes_filters || l.almost ? "" : "dim"} ${state.selected === l.id ? "sel" : ""}" data-id="${esc(l.id)}">
       <div class="row1"><span class="price">${money(l.price)}<small> /mo</small></span><span class="score">deal score ${esc(l.score)}</span></div>
       <div class="addr">${esc(addr)} <span class="meta">${esc(place)}</span></div>
       <div class="meta">${esc(meta)}</div>
       <div class="meta">${esc(market)}</div>
       ${tags.length ? `<div class="tags">${tags.join("")}</div>` : ""}
+      ${costLine(l)}
       ${others}
       <div class="links">${link(l)}</div>
     </div>`;
   }
 
+  // Rent plus utilities, pet rent and fees, saying plainly how much of it is a guess.
+  const COST_LABELS = { utilities: "utilities", pet_rent: "pet rent", fees: "other fees" };
+  function costLine(l) {
+    const c = l.cost; if (!c) return "";
+    const list = (known) => Object.entries(c.parts).filter(([k, v]) => c.known.includes(k) === known && (known || v > 0))
+      .map(([k, v]) => `${COST_LABELS[k]} ${money(v)}`).join(", ");
+    const parts = [["You asked", list(true)], ["Guessed", list(false)]].filter(([, t]) => t).map(([n, t]) => `${n}: ${t}`);
+    const sure = c.known.length === 3;
+    return `<div class="cost"><span>${sure ? "Really" : "About"} <b>${money(c.total)}</b> a month</span>
+      <span class="sub">${esc(parts.join(" · ") || "Just the rent")}</span>
+      ${DESKTOP ? `<button type="button" class="costbtn" data-cost="${esc(l.id)}">${c.known.length ? "Change" : "Add real numbers"}</button>` : ""}</div>`;
+  }
+
+  function almostHead(n) {
+    const f = state.D.filters;
+    return `<div class="almost-head"><h2>Almost: ${n} just over your ${money(f.rent_max)}</h2>
+      <div class="sub">Up to ${money(f.almost_over)} over. If one drops into your budget, the daily search tells you.</div></div>`;
+  }
+
   function emptyState() {
     if (!state.D) {
-      return `<div class="empty"><svg viewBox="0 0 64 40" width="72" height="45" aria-hidden="true"><path d="M32 20C22 6 6 2 4 12s6 22 28 8zM32 20C42 6 58 2 60 12s-6 22-28 8z" fill="${BOW}"/><ellipse cx="32" cy="20" rx="7" ry="8" fill="${BOW}" stroke="#fff" stroke-width="2.5"/></svg>
+      return `<div class="empty"><img src="${artUrl("mailbox")}" width="170" height="170" alt="">
         <h2>No homes yet</h2><p>${DESKTOP ? "Click <b>Find new listings</b> to start your search." : "Run <code>py -m homefinder run</code> to start your search."}</p></div>`;
     }
-    return `<div class="empty"><h2>Nothing matches right now</h2><p>Try a higher max rent, fewer beds, or untick "Only my must-haves".</p></div>`;
+    return `<div class="empty"><img src="${artUrl("mailbox")}" width="170" height="170" alt=""><h2>Nothing matches right now</h2><p>Try a higher max rent, fewer beds, or untick "Only my must-haves".</p></div>`;
   }
 
   function color(l) {
@@ -891,17 +899,24 @@
     }
     if (D && !state.ring) {
       state.ring = L.circle([D.center.lat, D.center.lon], { radius: D.center.radius_miles * 1609.34, color: PINK, weight: 2, dashArray: "6 6", fillColor: "#ff8db5", fillOpacity: 0.06 }).addTo(state.map);
-      L.marker([D.center.lat, D.center.lon], { icon: L.divIcon({ className: "", html: '<div style="font-size:22px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))">🎀</div>', iconSize: [22, 22], iconAnchor: [11, 11] }) })
+      L.marker([D.center.lat, D.center.lon], { icon: L.divIcon({ className: "", html: tile("bow", 34), iconSize: [34, 34], iconAnchor: [17, 17] }) })
         .addTo(state.map).bindTooltip("Search center");
       state.map.fitBounds(state.ring.getBounds());
     }
   }
 
+  // Leaves out the tag filters that would find nothing (a pressed one stays, so it can be switched off).
+  function trimFlags() {
+    const used = new Set(state.D ? state.D.listings.flatMap((l) => l.flags) : []);
+    $("flagBtns").querySelectorAll("button").forEach((b) => { b.hidden = !used.has(b.dataset.flag) && !state.flags.has(b.dataset.flag); });
+  }
+
   function render() {
-    header();
+    header(); trimFlags();
     ensureMap();
-    const rows = visible();
-    $("list").innerHTML = rows.length ? rows.map(card).join("") : emptyState();
+    const matches = visible(), almost = visible(true), rows = [...matches, ...almost];
+    $("list").innerHTML = (matches.length ? matches.map(card).join("") : emptyState())
+      + (almost.length ? almostHead(almost.length) + almost.map(card).join("") : "");
     if (!state.layer) return;
     state.layer.clearLayers(); state.markers = {};
     rows.forEach((l) => {
@@ -935,8 +950,12 @@
     render();
   });
   ["onlyMatch", "maxRent", "sort"].forEach((id) => $(id).addEventListener("input", render));
+  $("maxRent").addEventListener("change", saveMaxRent);
+  $("maxRent").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
   $("list").addEventListener("click", (e) => {
     if (e.target.closest("a")) return;
+    const cost = e.target.closest("[data-cost]");
+    if (cost) { openCost(cost.dataset.cost); return; }
     const c = e.target.closest(".card"); if (c) select(c.dataset.id, true);
   });
 
@@ -957,6 +976,36 @@
   }
   const closeDialog = () => ($("overlay").hidden = true);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("dlgActions").dataset.busy !== "1") closeDialog(); });
+
+  // --- Real numbers for one home, and the guesses used for all the others
+  const costField = (id, label, v, hint) => `<label class="field">${label} <span class="money"><span>$</span>
+    <input id="${id}" type="number" min="0" max="5000" step="5" inputmode="numeric" value="${v ?? ""}" placeholder="${hint ?? ""}"></span></label>`;
+  async function openCost(id) {
+    const l = state.D.listings.find((x) => x.id === id), r = await api("api/costs");
+    if (r.status !== 200) { Sound.error(); dialog("Couldn't open the costs", `<p>${esc(r.body.error)}</p>`, [["OK", "primary", closeDialog]]); return; }
+    const c = r.body, p = c.places[id] || {}, e = c.estimates;
+    const save = async () => {
+      const val = (x) => $(x).value.trim();
+      const body = { id, place: { utilities: val("cUtil"), pet_rent: val("cPet"), fees: val("cFee") },
+        estimates: { utilities: val("eUtil"), pet_rent: val("ePet"), fees: val("eFee") } };
+      const s = await api("api/costs", "POST", body);
+      if (s.status !== 200) {
+        Sound.error();
+        $("costErr").textContent = s.status === 409 ? "Busy with a search. Try again in a moment." : s.body.error || "Couldn't save";
+        return;
+      }
+      Sound.chime();
+      await runJob("rescore", true);
+    };
+    dialog("What does it really cost?", `<p>${esc([l.address, l.unit, l.city].filter(Boolean).join(", "))}, rent ${money(l.price)}</p>
+      <h3>What they told you</h3><p>Monthly amounts. Type 0 if it's included, leave it empty if you don't know yet.</p>
+      <div class="cost-fields">${costField("cUtil", "Utilities", p.utilities, e.utilities)}${costField("cPet", "Pet rent", p.pet_rent, e.pet_rent)}${costField("cFee", "Other fees", p.fees, e.fees)}</div>
+      <h3>Your guess for every other home</h3><p>Used until you know the real numbers.</p>
+      <div class="cost-fields">${costField("eUtil", "Utilities", e.utilities)}${costField("ePet", "Pet rent", e.pet_rent)}${costField("eFee", "Other fees", e.fees)}</div>
+      <p class="cost-err" id="costErr" role="alert"></p>`,
+      [["Cancel", "", closeDialog], ["Save", "primary", save]]);
+    $("cUtil").focus();
+  }
 
   let lastStatus = null;
   async function refreshStatus() {
@@ -991,7 +1040,7 @@
           closeDialog();
         } else if (s.job.ok) {
           const n = state.D ? state.D.listings.filter((l) => l.passes_filters).length : 0;
-          dialog("All done! ♥", `<p>${n} homes match what you're looking for.</p><div class="log">${esc(s.job.log.join("\n"))}</div>`,
+          dialog("All done!", `<p>${n} homes match what you're looking for.</p><div class="log">${esc(s.job.log.join("\n"))}</div>`,
             [["Yay!", "primary", closeDialog]]);
           Sound.tada(); burstAt(document.querySelector("#overlay .dialog"));
         } else {
@@ -1016,7 +1065,7 @@
       ? `<p>This uses 1 of your RentCast searches (<b>${left}</b> left this month).</p>`
       : `<p><b>No RentCast searches left this month.</b> Homes from your imports and the phone app will still be updated.</p>`;
     dialog("Find new listings?", `<p>Checks for new homes, price drops, and listings that are gone.</p>${note}`,
-      [["Not now", "", closeDialog], ["Find homes ♥", "primary", () => runJob("refresh")]]);
+      [["Not now", "", closeDialog], ["Find homes", "primary", () => runJob("refresh")]]);
   });
   $("rescoreBtn").addEventListener("click", () => runJob("rescore"));
 
@@ -1029,13 +1078,13 @@
   const BED_LABELS = { 0: "Studio", 1: "1 bed", 2: "2 beds", 3: "3 beds", 4: "4+ beds" };
   const BATHS = [[0, "Any"], [1, "1+"], [1.5, "1.5+"], [2, "2+"], [3, "3+"]];
   const PRESET_LABELS = { more: "Show me more", balanced: "Balanced", great: "Only great deals" };
-  const PET_LABELS = { cat: "🐱 Cats", dog: "🐶 Dogs" };
+  const PET_LABELS = { cat: "Cats", dog: "Dogs" };
   const S = { cur: null, map: null, circle: null, marker: null };
 
   // Toggle-button groups: multi = any number on; single = exactly one on.
   function pickGroup(el, items, selected, multi) {
-    el.innerHTML = items.map(([v, label]) =>
-      `<button type="button" data-v="${esc(v)}" aria-pressed="${selected.some((s) => String(s) === String(v))}">${esc(label)}</button>`).join("");
+    el.innerHTML = items.map(([v, label, icon]) =>
+      `<button type="button" data-v="${esc(v)}" aria-pressed="${selected.some((s) => String(s) === String(v))}">${icon ? tile(icon, 28) + " " : ""}${esc(label)}</button>`).join("");
     el.onclick = (e) => {
       const b = e.target.closest("button"); if (!b) return;
       if (!multi) el.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", "false"));
@@ -1050,18 +1099,33 @@
   function summaryText(c) {
     const beds = c.beds.length ? c.beds.map((b) => b === 0 ? "Studio" : b === 4 ? "4+ bd" : `${b} bd`).join(", ")
       : (c.beds_min ? `${c.beds_min}+ bd` : "Any size");
-    const rent = c.rent_max ? (c.rent_min ? `${money(c.rent_min)}–${money(c.rent_max)}` : `up to ${money(c.rent_max)}`) : "any price";
     const pets = c.pets.length ? " · " + c.pets.map((p) => p === "cat" ? "cats" : "dogs").join(" & ") + " OK" : "";
-    return `🎀 ${beds} · ${rent}${pets} · ${c.radius_miles} mi`;
+    return `${beds}${pets} · ${c.radius_miles} mi`;
   }
 
   async function loadSettings() {
     const r = await api("api/settings");
     if (r.status !== 200) throw new Error(r.body.error || "Couldn't load settings");
     S.cur = r.body;
-    $("prefSummary").textContent = summaryText(S.cur);
+    $("maxRent").value = S.cur.rent_max ?? "";
+    $("prefSummary").innerHTML = tile("bow", 22) + " " + esc(summaryText(S.cur));
     $("prefSummary").hidden = false;
     return S.cur;
+  }
+
+  // The one number on the main screen: saves the max rent and ranks everything again.
+  async function saveMaxRent() {
+    if (!DESKTOP) return;
+    const v = $("maxRent").value.trim(), r = await api("api/maxrent", "POST", { amount: v });
+    if (r.status !== 200) {
+      Sound.error();
+      dialog("Couldn't save the max rent", `<p>${esc(r.status === 409 ? "Busy with a search. Try again in a moment." : r.body.error)}</p>`, [["OK", "primary", closeDialog]]);
+      $("maxRent").value = S.cur.rent_max ?? "";
+      return;
+    }
+    Sound.chime(); burstAt($("maxRent"));
+    await loadSettings();
+    await runJob("rescore", true);
   }
 
   function drawSetMap(lat, lon, miles) {
@@ -1070,7 +1134,7 @@
       S.map = L.map("setMap", { scrollWheelZoom: false }).setView([lat, lon], 11);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" }).addTo(S.map);
       S.circle = L.circle([lat, lon], { radius: 1, color: PINK, weight: 2, dashArray: "6 6", fillColor: "#ff8db5", fillOpacity: 0.1 }).addTo(S.map);
-      S.marker = L.marker([lat, lon], { icon: L.divIcon({ className: "", html: '<div style="font-size:24px;line-height:1">🎀</div>', iconSize: [24, 24], iconAnchor: [12, 12] }) }).addTo(S.map);
+      S.marker = L.marker([lat, lon], { icon: L.divIcon({ className: "", html: tile("bow", 34), iconSize: [34, 34], iconAnchor: [17, 17] }) }).addTo(S.map);
       S.map.on("click", (e) => {
         S.lat = +e.latlng.lat.toFixed(5); S.lon = +e.latlng.lng.toFixed(5);
         S.marker.setLatLng(e.latlng); S.circle.setLatLng(e.latlng);
@@ -1088,15 +1152,12 @@
     $("setError").textContent = "";
     Sound.whoosh();
     pickGroup($("setBeds"), c.options.beds.map((b) => [b, BED_LABELS[b]]), c.beds, true);
-    const b = BUD.result && BUD.result.budget;
-    $("rentHint").innerHTML = b != null
-      ? `From step 1, your budget is <b>${money(b)}/mo</b>.${c.rent_max != null && c.rent_max > b ? " Your max below is higher than that." : ""}`
-      : 'Tip: do <b>Step 1: Budget</b> first and it fills this in for you.';
     $("setRentMin").value = c.rent_min || "";
     $("setRentMax").value = c.rent_max ?? "";
+    $("setAlmost").value = c.almost_over || "";
     const bathSel = BATHS.some(([v]) => v === c.baths_min) ? c.baths_min : 0;
     pickGroup($("setBaths"), BATHS, [bathSel], false);
-    pickGroup($("setPets"), c.options.pets.map((p) => [p, PET_LABELS[p] || p]), c.pets, true);
+    pickGroup($("setPets"), c.options.pets.map((p) => [p, PET_LABELS[p] || p, p]), c.pets, true);
     const amen = c.options.amenities.map((a) => [a, AMENITY_LABELS[a] || a]);
     pickGroup($("setRequired"), amen, c.amenities_required, true);
     pickGroup($("setPreferred"), amen, c.amenities_preferred, true);
@@ -1135,6 +1196,7 @@
     const payload = {
       latitude: S.lat, longitude: S.lon, radius_miles: +$("setRadius").value,
       rent_min: +$("setRentMin").value || 0, rent_max: rentMax === "" ? null : +rentMax,
+      almost_over: +$("setAlmost").value || 0,
       beds: picked($("setBeds")).map(Number),
       baths_min: +(picked($("setBaths"))[0] || 0),
       pets: picked($("setPets")),
@@ -1153,7 +1215,7 @@
       await loadSettings();
       await runJob("rescore", true);
       if (r.body.area_changed) {
-        dialog("New search saved ♥", "<p>You changed where to look or how many bedrooms. Click <b>Find new listings</b> to search again.</p>",
+        dialog("New search saved", "<p>You changed where to look or how many bedrooms. Click <b>Find new listings</b> to search again.</p>",
           [["Later", "", closeDialog], ["Find homes now", "primary", () => runJob("refresh")]]);
       }
     } catch (e) {
@@ -1163,170 +1225,8 @@
     }
   });
 
-  // --- Step 1: Budget screen
-  const DEFAULT_BILLS = ["Car payment", "Phone", "Credit cards / loans", "Insurance", "Groceries", "Savings goal"];
-
-  function moneyInput(cls, value, label) {
-    return `<span class="money"><span>$</span><input class="${cls}" type="number" min="0" step="any" inputmode="decimal" value="${value === 0 || value ? esc(value) : ""}" aria-label="${esc(label)}"></span>`;
-  }
-  function earnerRow(e = {}) {
-    const d = document.createElement("div");
-    d.className = "brow earner";
-    d.innerHTML = `
-      <label>Who <input type="text" class="e-name" maxlength="40" placeholder="Name" value="${esc(e.name || "")}"></label>
-      <label>Gross pay ${moneyInput("e-gross", e.gross, "Gross pay")}</label>
-      <label>per <select class="e-period"><option value="year">year</option><option value="month">month</option></select></label>
-      <label>Take-home / month ${moneyInput("e-take", e.take_home, "Take-home pay per month")}</label>
-      <button type="button" class="xbtn" title="Remove" aria-label="Remove person">✕</button>`;
-    d.querySelector(".e-period").value = e.gross_period || "year";
-    return d;
-  }
-  function billRow(b = {}) {
-    const d = document.createElement("div");
-    d.className = "brow bill";
-    d.innerHTML = `
-      <label>Bill <input type="text" class="b-name" maxlength="40" value="${esc(b.name || "")}" placeholder="e.g. Gym"></label>
-      <label>Per month ${moneyInput("b-amt", b.amount, "Amount per month")}</label>
-      <button type="button" class="xbtn" title="Remove" aria-label="Remove bill">✕</button>`;
-    return d;
-  }
-
-  function collectBudget() {
-    const num = (el) => el.value === "" ? 0 : +el.value;
-    return {
-      earners: [...document.querySelectorAll("#earners .earner")].map((r) => ({
-        name: r.querySelector(".e-name").value, gross: num(r.querySelector(".e-gross")),
-        gross_period: r.querySelector(".e-period").value, take_home: num(r.querySelector(".e-take")),
-      })),
-      bills: [...document.querySelectorAll("#bills .bill")].map((r) => ({
-        name: r.querySelector(".b-name").value, amount: num(r.querySelector(".b-amt")),
-      })),
-      utilities: num($("budUtil")), savings: num($("budSavings")),
-      deposit_months: +$("budDeposit").value, pet_deposit: num($("budPet")), other_move_in: num($("budOther")),
-    };
-  }
-
-  function renderResults(r) {
-    const el = $("budResults");
-    if (!r || !r.methods.length) {
-      el.innerHTML = '<div class="sub">Enter at least one income above to see your budget.</div>';
-      $("budApply").disabled = true; return;
-    }
-    $("budApply").disabled = false;
-    $("budApply").textContent = `Use ${money(r.budget)}/mo → Step 2`;
-    const lowLabel = r.methods.find((m) => m.key === r.limited_by).label;
-    const mi = r.move_in;
-    let moveLine = "";
-    if (mi.max_rent_by_savings != null) {
-      const ok = mi.max_rent_by_savings >= r.budget;
-      moveLine = `<div class="movein-line ${ok ? "" : "warn"}">🔑 Move-in at ${money(r.budget)} rent ≈ ${money(mi.at_budget)}. `
-        + (ok ? `Your ${money(mi.savings)} saved covers it ♥` : `Your ${money(mi.savings)} saved covers move-in up to about ${money(mi.max_rent_by_savings)} rent.`) + "</div>";
-    } else if (mi.at_budget != null) {
-      moveLine = `<div class="movein-line">🔑 Move-in at ${money(r.budget)} rent ≈ ${money(mi.at_budget)}. Add your savings above to check it.</div>`;
-    }
-    el.innerHTML = `
-      <div class="bigbudget"><span>Your rent budget:</span><span class="amt" id="budAmt" data-v="${lastShownBudget}">${money(lastShownBudget)}/mo</span>
-        <span class="sub">the lowest of the three (${esc(lowLabel)})</span></div>
-      <div class="methods">${r.methods.map((m) => `<div class="method ${m.key === r.limited_by ? "low" : ""}">
-        <div class="m-label">${esc(m.label)}</div><div class="m-amt">${money(m.amount)}</div><div class="m-how">${esc(m.how)}</div></div>`).join("")}</div>
-      ${moveLine}`;
-    countTo($("budAmt"), r.budget);
-    lastShownBudget = r.budget;
-  }
-  let lastShownBudget = 0;
-
-  let calcTimer = null;
-  function recalc() {
-    clearTimeout(calcTimer);
-    calcTimer = setTimeout(async () => {
-      try {
-        const r = await api("api/budget", "POST", { action: "calc", budget: collectBudget() });
-        if (r.status === 200) { $("budError").textContent = ""; renderResults(r.body.result); }
-        else $("budError").textContent = r.body.error || "Check the numbers";
-      } catch { /* server gone */ }
-    }, 250);
-  }
-
-  async function loadBudget() {
-    const r = await api("api/budget");
-    if (r.status !== 200) throw new Error(r.body.error || "Couldn't load budget");
-    Object.assign(BUD, r.body);
-    $("budgetAmt").textContent = BUD.result && BUD.result.budget != null ? money(BUD.result.budget) : "";
-    return BUD;
-  }
-
-  async function openBudget() {
-    try { await loadBudget(); } catch (e) {
-      dialog("Setup needed", `<p>${esc(e.message)}</p>`, [["OK", "primary", closeDialog]]); return;
-    }
-    const b = BUD.budget || {
-      earners: [{}], bills: DEFAULT_BILLS.map((name) => ({ name })),
-      utilities: 150, savings: "", deposit_months: 1, pet_deposit: BUD.has_pets ? 300 : 0, other_move_in: 100,
-    };
-    $("earners").replaceChildren(...(b.earners.length ? b.earners : [{}]).map(earnerRow));
-    $("bills").replaceChildren(...b.bills.map(billRow));
-    $("budUtil").value = b.utilities ?? "";
-    $("budSavings").value = b.savings || "";
-    $("budDeposit").value = String(b.deposit_months ?? 1);
-    if (!$("budDeposit").value) $("budDeposit").value = "1";
-    $("budPet").value = b.pet_deposit || "";
-    $("budOther").value = b.other_move_in || "";
-    $("budError").textContent = "";
-    renderResults(BUD.result);
-    $("budget").hidden = false;
-    Sound.whoosh();
-    recalc();
-    const first = $("earners").querySelector(".e-name");
-    if (first) first.focus();
-  }
-
-  $("budget").addEventListener("input", recalc);
-  $("budget").addEventListener("change", recalc);
-  $("budget").addEventListener("click", (e) => {
-    const x = e.target.closest(".xbtn");
-    if (x) {
-      const row = x.closest(".brow");
-      if (row.classList.contains("earner") && $("earners").children.length === 1) { Sound.error(); return; } // keep one
-      Sound.unpop(); row.remove(); recalc();
-    }
-  });
-  $("addEarner").addEventListener("click", () => { Sound.pop(); $("earners").appendChild(earnerRow()); bounce($("earners").lastElementChild); $("earners").lastElementChild.querySelector(".e-name").focus(); });
-  $("addBill").addEventListener("click", () => { Sound.pop(); $("bills").appendChild(billRow()); bounce($("bills").lastElementChild); $("bills").lastElementChild.querySelector(".b-name").focus(); });
-  const closeBudget = () => ($("budget").hidden = true);
-  $("budCancel").addEventListener("click", closeBudget);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("budget").hidden) closeBudget(); });
-  $("budgetBtn").addEventListener("click", openBudget);
-
-  async function sendBudget(action) {
-    $("budError").textContent = "";
-    $("budSave").disabled = $("budApply").disabled = true;
-    try {
-      const r = await api("api/budget", "POST", { action, budget: collectBudget() });
-      if (r.status === 409) { Sound.error(); $("budError").textContent = "Busy with a search. Try again in a moment."; return null; }
-      if (r.status !== 200) { Sound.error(); $("budError").textContent = r.body.error || "Couldn't save"; return null; }
-      Sound.chime(); burstAt(action === "apply" ? $("budApply") : $("budSave"));
-      await loadBudget();
-      return r.body;
-    } finally {
-      $("budSave").disabled = false; $("budApply").disabled = false;
-    }
-  }
-  $("budSave").addEventListener("click", async () => {
-    if (await sendBudget("save")) { closeBudget(); render(); }
-  });
-  $("budApply").addEventListener("click", async () => {
-    const res = await sendBudget("apply");
-    if (!res) return;
-    closeBudget();
-    await loadSettings();
-    await runJob("rescore", true);
-    openSettings();  // Step 2, with the budget filled in as the max rent
-  });
-
   // --- start
   if (DESKTOP) {
-    $("budgetBtn").hidden = false;
-    loadBudget().then((b) => { if (!b.budget) splash.then(openBudget); render(); }).catch(() => {});
     $("refreshBtn").hidden = false; $("rescoreBtn").hidden = false; $("settingsBtn").hidden = false;
     loadSettings().catch(() => {});
     refreshStatus().then((s) => { if (s && s.job.running) runJob(s.job.kind); });
@@ -1345,7 +1245,7 @@
   };
   // k: income = rent based on income · tax = tax credit · both · sub = listed as subsidized · aff = listed as affordable
   const AFF_KINDS = {
-    income: "🏡 Rent based on income", both: "🏡 Rent help + tax credit", tax: "🧾 Tax credit",
+    income: "Rent based on income", both: "Rent help + tax credit", tax: "Tax credit",
     sub: "Subsidized · call to confirm", aff: "Affordable · call for details",
   };
   const AFFORDABLE = [
@@ -1401,7 +1301,7 @@
   const affDistance = (p) => (p.ll && state.D && state.D.center) ? milesBetween([state.D.center.lat, state.D.center.lon], p.ll) : null;
   const mapsLink = (p) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${p.n}, ${p.a}, ${p.c}, VA ${p.z}`);
 
-  const AFF_FILTERS = { all: "All", income: "🏡 Rent based on income", tax: "🧾 Tax credit", seniors: "Seniors", area: "In my search area" };
+  const AFF_FILTERS = { all: "All", income: "Rent based on income", tax: "Tax credit", seniors: "Seniors", area: "In my search area" };
   let affFilter = "all";
   function affVisible() {
     const radius = state.D && state.D.center ? state.D.center.radius_miles : null;
@@ -1417,7 +1317,7 @@
   function affHousehold() {
     let n = 0;
     try { n = +localStorage.getItem("hf-household") || 0; } catch { /* storage blocked */ }
-    if (!n) n = (BUD.budget && BUD.budget.earners && BUD.budget.earners.length) || 1;
+    if (!n) n = 1;
     return Math.min(8, Math.max(1, n));
   }
 
@@ -1434,7 +1334,7 @@
       const lim = LIMITS_2026[pct][i];
       const ok = income != null && income <= lim;
       const cls = income == null ? "" : ok ? "yes" : "no";
-      return `<li class="${cls}"><span class="mark" aria-hidden="true">${income == null ? "·" : ok ? "✓" : "✕"}</span>
+      return `<li class="${cls}"><span class="mark" aria-hidden="true">${income == null ? "·" : ok ? YES : NO}</span>
         <div><b>${pct}% of area median · ${name}</b> <span class="lim">up to ${money(lim)}/yr for ${size} ${size === 1 ? "person" : "people"}</span>
         <div class="row">${income == null ? what : ok ? `${esc(what)} <b>You're under this limit.</b>` : `Over this limit by ${money(income - lim)}.`}</div></div></li>`;
     }).join("");
@@ -1458,9 +1358,9 @@
       return `<div class="aff" data-id="${p.id}">
         <h4>${esc(p.n)} <span class="kind k-${p.k}">${esc(AFF_KINDS[p.k])}</span></h4>
         <div class="row">${esc(p.a)}, ${esc(p.c)} ${esc(p.z)}${bits ? " · " + esc(bits) : ""}</div>
-        ${p.v ? `<div class="row">🎫 ${esc(p.v)}</div>` : ""}
+        ${p.v ? `<div class="row">${tile("ticket", 22)} ${esc(p.v)}</div>` : ""}
         ${p.note ? `<div class="row">${esc(p.note)}</div>` : ""}
-        <div class="acts">${p.tel ? `<a href="tel:${p.tel.replace(/\D/g, "")}">📞 ${esc(p.tel)}</a>` : ""}
+        <div class="acts">${p.tel ? `<a href="tel:${p.tel.replace(/\D/g, "")}">Call ${esc(p.tel)}</a>` : ""}
           ${p.ll ? `<button type="button" data-show="${p.id}">Show on map</button>` : ""}
           <a href="${mapsLink(p)}" target="_blank" rel="noopener">Open in Maps ↗</a></div></div>`;
     }).join("") : `<p class="hint">None in this group${affFilter === "area" ? " inside your search circle. Try a bigger radius in Search." : "."}</p>`;
@@ -1476,7 +1376,7 @@
       affLayer = L.layerGroup();
       AFFORDABLE.forEach((p) => {
         if (!p.ll) return;
-        const m = L.marker(p.ll, { icon: L.divIcon({ className: "", html: '<div class="aff-pin"><span>🏡</span></div>', iconSize: [26, 26], iconAnchor: [13, 26], popupAnchor: [0, -24] }),
+        const m = L.marker(p.ll, { icon: L.divIcon({ className: "", html: tile("apartment", 36), iconSize: [36, 36], iconAnchor: [18, 34], popupAnchor: [0, -30] }),
                                    title: p.n, keyboard: true })
           .bindPopup(`<b>${esc(p.n)}</b><br>${esc(AFF_KINDS[p.k])}<br>${esc(p.a)}, ${esc(p.c)}${p.who ? "<br>" + esc(p.who) : ""}${p.tel ? `<br><a href="tel:${p.tel.replace(/\D/g, "")}">${esc(p.tel)}</a>` : ""}`);
         m.addTo(affLayer); affMarkers[p.id] = m;
@@ -1492,8 +1392,6 @@
   function openAfford() {
     $("affSize").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<option value="${n}">${n}</option>`).join("");
     $("affSize").value = String(affHousehold());
-    const gm = BUD.result && BUD.result.gross_monthly;
-    $("affIncome").value = gm ? String(Math.round(gm * 12)) : "";
     renderAffElig(); renderAffList();
     $("afford").hidden = false; Sound.whoosh();
   }
@@ -1518,10 +1416,71 @@
     if (m) { state.map.setView(m.getLatLng(), 15); m.openPopup(); Sound.select(); }
   });
 
+  // --- Look here too: opens other sites to read by hand (their rules forbid collecting from them)
+  const LOOKS = [
+    { k: "virginia_housing", n: "Virginia Housing Search", c: "#2f8a57", u: () => "https://www.virginiahousingsearch.com/",
+      t: "Free and state-sponsored, and the best bet for low rents. They also help by phone, Monday to Friday 9 to 8: 877-428-8844." },
+    { k: "vt_offcampus", n: "Virginia Tech off-campus", c: "#9b4dca", u: () => "https://offcampus.vt.edu/",
+      t: "Whole places and single rooms near campus. Some ads are old, so check the date." },
+    { k: "zillow", n: "Zillow", c: "#3b7ddd", u: () => "https://www.zillow.com/christiansburg-va/rentals/",
+      t: "Set the price and bedrooms at the top, then move the map to Blacksburg and Radford too." },
+    { k: "apartments", n: "Apartments.com", c: "#e08a00", u: () => "https://www.apartments.com/christiansburg-va/",
+      t: "Mostly bigger buildings. Prices can leave out required fees, so ask for the full monthly cost." },
+    { k: "craigslist", n: "Craigslist", c: "#7a4fd0", u: craigslist,
+      t: "Private landlords and mobile homes. Opens with your price, size and distance already filled in." },
+    { k: "facebook", n: "Facebook Marketplace", c: "#3b5998", u: () => "https://www.facebook.com/marketplace/category/propertyrentals",
+      t: "Private landlords, rooms and mobile homes. You need to be signed in, and it has a lot of fake ads." },
+  ];
+  // The highest rent worth looking at: the max plus the Almost list.
+  const lookMax = () => { const f = (state.D && state.D.filters) || {}; return f.rent_max ? f.rent_max + (f.almost_over || 0) : null; };
+  function craigslist() {
+    const f = (state.D && state.D.filters) || {}, q = new URLSearchParams();
+    if (lookMax()) q.set("max_price", lookMax());
+    const beds = f.beds || [];
+    if (beds.length) {
+      q.set("min_bedrooms", Math.min(...beds));
+      if (!beds.includes(4)) q.set("max_bedrooms", Math.max(...beds));
+    }
+    if (state.D) { q.set("lat", state.D.center.lat); q.set("lon", state.D.center.lon); q.set("search_distance", state.D.center.radius_miles); }
+    return "https://blacksburg.craigslist.org/search/apa?" + q;
+  }
+  function openedAgo(iso) {
+    if (!iso) return "Not opened yet";
+    const day = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const n = Math.round((day(new Date()) - day(new Date(iso))) / 864e5);
+    return n <= 0 ? "Opened today" : n === 1 ? "Opened yesterday" : `Opened ${n} days ago`;
+  }
+  function renderLooks(opened) {
+    $("lookTip").innerHTML = lookMax() ? `Look for rent up to <b>${money(lookMax())}</b>. Found one worth a call? Ask about pets, parking, A/C and which utilities are included.`
+      : "Found one worth a call? Ask about pets, parking, A/C and which utilities are included.";
+    $("looks").innerHTML = LOOKS.map((s) => `<div class="look" style="--c:${s.c}"><h3>${esc(s.n)}</h3><p>${esc(s.t)}</p>
+      <div class="foot"><a class="btn primary" data-site="${s.k}" href="${esc(s.u())}" target="_blank" rel="noopener noreferrer">Open</a>
+      ${DESKTOP ? `<span class="sub">${openedAgo(opened[s.k])}</span>` : ""}</div></div>`).join("");
+  }
+  async function openLook() {
+    let opened = {};
+    if (DESKTOP) { try { opened = (await api("api/sites")).body.opened || {}; } catch { /* only loses the dates */ } }
+    renderLooks(opened);
+    $("look").hidden = false; Sound.whoosh();
+    $("looks").querySelector("a").focus();
+  }
+  const closeLook = () => ($("look").hidden = true);
+  $("lookBtn").addEventListener("click", openLook);
+  $("lookClose").addEventListener("click", closeLook);
+  $("look").addEventListener("click", async (e) => {
+    if (e.target === $("look")) { closeLook(); return; }
+    const a = e.target.closest("[data-site]"); if (!a) return;
+    Sound.pop();
+    if (!DESKTOP) return;
+    const r = await api("api/sites", "POST", { site: a.dataset.site }).catch(() => null);
+    if (r && r.status === 200) renderLooks(r.body.opened);
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("look").hidden) closeLook(); });
+
   // --- When to move (researched for the New River Valley; see the sources on the page)
   const RATINGS = {
-    best: { label: "Best", icon: "💖" }, good: { label: "Good", icon: "👍" },
-    ok: { label: "Okay", icon: "🙂" }, avoid: { label: "Avoid", icon: "⚠️" },
+    best: { label: "Best", icon: tile("heart", 24) }, good: { label: "Good", icon: tile("flower", 24) },
+    ok: { label: "Okay", icon: tile("cloud", 24) }, avoid: { label: "Avoid", icon: tile("cone", 24) },
   };
   const MONTHS = [
     { n: "Jan", full: "January", r: "best", head: "One of the cheapest months to rent",
@@ -1580,9 +1539,9 @@
         <span class="mn">${x.n}</span><span class="mi" aria-hidden="true">${RATINGS[x.r].icon}</span><span class="mr">${RATINGS[x.r].label}</span></button>`).join("");
     const s = MONTHS[whenSel];
     $("whenDetail").innerHTML = `<h4>${s.full}: ${RATINGS[s.r].label} ${RATINGS[s.r].icon}</h4><div class="sub">${esc(s.head)}</div><ul>` +
-      s.pro.map((t) => `<li>✓ ${esc(t)}</li>`).join("") + s.con.map((t) => `<li>✕ ${esc(t)}</li>`).join("") + `</ul>`;
+      s.pro.map((t) => `<li>${YES} ${esc(t)}</li>`).join("") + s.con.map((t) => `<li>${NO} ${esc(t)}</li>`).join("") + `</ul>`;
 
-    const rent = (BUD.result && BUD.result.budget) || (state.D && state.D.filters && state.D.filters.rent_max) || 0;
+    const rent = (state.D && state.D.filters && state.D.filters.rent_max) || 0;
     const base = "Nationally, rent from December to February runs about 3–5% below summer. Zumper found December about 4.5% under July, and Zillow found January about $60 a month cheaper than August.";
     $("whenSave").innerHTML = rent
       ? `${base} <span class="savings">At ${money(rent)}/mo, that's about ${money(rent * 0.03)}–${money(rent * 0.05)} a month, or ${money(rent * 0.36)}–${money(rent * 0.6)} over a 12-month lease.</span>`
@@ -1650,8 +1609,9 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("when").hidden) closeWhen(); });
 
   // Sounds on/off
+  const SPEAKER = (off) => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z" fill="currentColor"/>${off ? '<path d="M16 9.5l5 5M21 9.5l-5 5"/>' : '<path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>'}</svg>`;
   const muteIcon = () => {
-    $("muteBtn").textContent = Sound.muted ? "🔇" : "🔊";
+    $("muteBtn").innerHTML = SPEAKER(Sound.muted);
     $("muteBtn").setAttribute("aria-pressed", String(Sound.muted));
     $("muteBtn").setAttribute("aria-label", Sound.muted ? "Sounds off" : "Sounds on");
   };

@@ -13,6 +13,7 @@ import json
 import logging
 import mimetypes
 import os
+import re
 import secrets
 import subprocess
 import sys
@@ -202,60 +203,45 @@ class DesktopApp:
         started = self.start_job("rescore")
         return {"saved": True, "area_changed": area_changed, "rescore_started": started}
 
-    # ---- Step 1: budget
-    def budget_path(self) -> Path:
+    # ---- the max rent box on the main screen
+    def post_max_rent(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Save one number (blank = no limit), then re-rank."""
         from .config import load_config
-        return Path(load_config(self.config_path)["settings_file"]).parent / "budget.json"
-
-    def get_budget(self) -> Dict[str, Any]:
-        from . import budget as B
-        from .config import load_config
-        cfg = load_config(self.config_path)
-        stored = B.load(self.budget_path())
-        return {"budget": stored, "result": B.compute(stored) if stored else None,
-                "has_pets": bool(cfg["filters"].get("pets")),
-                "rent_max": cfg["filters"].get("rent_max")}
-
-    def post_budget(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        """action: calc (preview only) | save | apply (save + use as max rent)."""
-        from . import budget as B
-        action = payload.get("action", "calc")
-        if action not in ("calc", "save", "apply"):
-            raise B.BudgetError("Unknown action")
-        b = B.clean(payload.get("budget"))
-        result = B.compute(b)
-        out: Dict[str, Any] = {"result": result}
-        if action == "calc":
-            return out
+        from .settings import set_rent_max
         if self.job["running"]:
-            return dict(out, saved=False, busy=True)
-        B.save(self.budget_path(), b)
-        out["saved"] = True
-        if action == "apply":
-            if result["budget"] is None:
-                raise B.BudgetError("Enter some income first")
-            self._set_rent_max(result["budget"])
-            out["applied"] = result["budget"]
-            out["rescore_started"] = self.start_job("rescore")
-        return out
+            return {"saved": False, "busy": True}
+        amount = payload.get("amount") if isinstance(payload, dict) else None
+        set_rent_max(load_config(self.config_path), amount)
+        return {"saved": True, "rescore_started": self.start_job("rescore")}
 
-    def _set_rent_max(self, amount: int) -> None:
+    # ---- real monthly cost
+    def get_costs(self) -> Dict[str, Any]:
+        from . import costs
         from .config import load_config
-        from .settings import current, save_overrides, validate
-        cfg = load_config(self.config_path)
-        cur = current(cfg)
-        cur.pop("options", None)
-        cur["rent_max"] = amount
-        if (cur.get("rent_min") or 0) > amount:
-            cur["rent_min"] = 0
-        custom = cur["deal_preset"] == "custom"
-        if custom:
-            cur["deal_preset"] = "balanced"
-        overrides = validate(cur)
-        if custom:  # keep hand-tuned deal settings from config.yaml
-            overrides["scoring"] = {k: cfg["scoring"][k] for k in
-                                    ("below_market_pct", "stale_days", "price_drop_min_pct")}
-        save_overrides(Path(cfg["settings_file"]), overrides)
+        return costs.load(load_config(self.config_path))
+
+    def post_costs(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Save estimates and/or one place's real numbers, then re-rank."""
+        from . import costs
+        from .config import load_config
+        if self.job["running"]:
+            return {"saved": False, "busy": True}
+        costs.save(load_config(self.config_path), payload)
+        return {"saved": True, "rescore_started": self.start_job("rescore")}
+
+    # ---- "Look here too" page
+    def sites_path(self) -> Path:
+        from .config import load_config
+        return Path(load_config(self.config_path)["settings_file"]).with_name("sites.json")
+
+    def get_sites(self) -> Dict[str, Any]:
+        from . import lookalso
+        return {"opened": lookalso.load(self.sites_path())}
+
+    def post_sites(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        from . import lookalso
+        site = payload.get("site") if isinstance(payload, dict) else None
+        return {"opened": lookalso.mark(self.sites_path(), site)}
 
     def data_file(self) -> Path:
         try:
@@ -309,12 +295,17 @@ def make_handler(app: DesktopApp):
                 f = app.data_file()
                 body = f.read_bytes() if f.exists() else b"window.HOMEFINDER = null;"
                 return self._send(200, body, "text/javascript; charset=utf-8")
+            if re.fullmatch(r"/art/[a-z0-9-]+\.webp|/fonts/[a-z0-9-]+\.woff2", path):
+                f = app.index_file().parent / path[1:]
+                if f.exists():
+                    return self._send(200, f.read_bytes(), "font/woff2" if f.suffix == ".woff2" else "image/webp")
             if path == "/api/status":
                 return self._json(app.status())
-            if path in ("/api/settings", "/api/budget"):
+            getters = {"/api/settings": app.get_settings,
+                       "/api/costs": app.get_costs, "/api/sites": app.get_sites}
+            if path in getters:
                 try:
-                    return self._json(app.get_settings() if path == "/api/settings"
-                                      else app.get_budget())
+                    return self._json(getters[path]())
                 except Exception as exc:
                     return self._json({"error": str(exc)}, 500)
             return self._send(404, b"Not found", "text/plain")
@@ -329,17 +320,16 @@ def make_handler(app: DesktopApp):
             if path in ("/api/refresh", "/api/rescore"):
                 started = app.start_job(path.rsplit("/", 1)[1])
                 return self._json({"started": started}, 202 if started else 409)
-            if path in ("/api/settings", "/api/budget"):
+            posters = {"/api/settings": app.save_settings, "/api/maxrent": app.post_max_rent,
+                       "/api/costs": app.post_costs, "/api/sites": app.post_sites}
+            if path in posters:
                 length = int(self.headers.get("Content-Length") or 0)
                 if length <= 0 or length > 20000:
                     return self._json({"error": "Bad request"}, 400)
                 try:
                     payload = json.loads(self.rfile.read(length).decode("utf-8"))
-                    if path == "/api/settings":
-                        result = app.save_settings(payload)
-                    else:
-                        result = app.post_budget(payload)
-                except ValueError as exc:  # SettingsError / BudgetError / bad JSON
+                    result = posters[path](payload)
+                except ValueError as exc:  # SettingsError / CostError / bad JSON
                     return self._json({"error": str(exc)}, 400)
                 busy = result.get("busy")
                 return self._json(result, 409 if busy else 200)

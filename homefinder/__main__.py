@@ -22,6 +22,7 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from . import costs
 from .config import ConfigError, load_config
 from .db import Database
 from .export import build_meta, write_dashboard_data
@@ -62,7 +63,12 @@ def usage_info(cfg: Dict[str, Any], db: Database) -> Dict[str, Any]:
 
 
 def report(cfg: Dict[str, Any], db: Database) -> List[Dict[str, Any]]:
-    scored = score_listings(db.active_listings(), cfg)
+    try:
+        monthly = costs.load(cfg)
+    except costs.CostError as exc:  # a damaged file must not stop the daily search
+        log.error("Real monthly cost left out: %s", exc)
+        monthly = None
+    scored = score_listings(db.active_listings(), cfg, costs=monthly)
     path = write_dashboard_data(scored, cfg, usage_info(cfg, db),
                                 seasonal=month_pattern(db.listing_starts()))
     shown = sum(1 for l in scored if l["passes_filters"])

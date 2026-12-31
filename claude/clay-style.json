@@ -1,0 +1,42 @@
+{
+  "model": "nb3",
+  "aspect": "1:1",
+  "transparent": true,
+  "refs": [
+    "art/clay-anchor.png"
+  ],
+  "style": [
+    "The attached picture is a finished piece from the same set. Use it only for its material, lighting, colors and how simple it is. Do not copy the house, its bow, its leaves or any other part of it. Make one new object that would look at home beside it.",
+    "Material: handmade miniature in soft matte modelling clay, photographed up close. A few faint finger dents, almost no shine. No cracks, no fine texture.",
+    "Lighting: one big soft light from the upper left, gentle shading on the object only. No shadow on the floor.",
+    "Shape: chunky and rounded, thick parts, very few details, so it can still be recognised when it is only 24 pixels wide.",
+    "Color: strawberry pink, blush pink, cherry red, warm cream, small touches of butter yellow and soft sage green, unless the object line names another color. No purple, no neon.",
+    "Composition: one whole object, centered, filling about 88% of the frame. No text, no border, no ground. The object is:"
+  ],
+  "items": {
+    "calendar": "a chunky wall calendar page: cream square slab with a thick cherry-red band on top, two rounded pink rings, and a small grid of nine pink dots. No numbers, no letters. Nothing else in the picture.",
+    "apartment": "a small apartment building, three floors, cream walls, flat pink roof, six square butter-yellow windows, one cherry-red door, and one big pink heart on the front above the door. Nothing else in the picture.",
+    "receipt": "one thick cream paper bill with a zigzag bottom edge and four chunky pink bars standing for lines of writing. No letters, no numbers. Nothing else in the picture.",
+    "ticket": "one chunky pink admission ticket, tilted, with a round bite cut from each short side and a cream heart in the middle. No letters. Nothing else in the picture.",
+    "piggy": "a round pink piggy bank seen from the side, short legs, one big butter-yellow coin half in the slot on top. Nothing else in the picture.",
+    "bulb": "one fat light bulb, butter-yellow round glass made of solid clay, pink screw base. Nothing else in the picture.",
+    "key": "one short, extra thick cherry-red house key, tilted, heart-shaped handle with a hole, two big teeth. Built extra thick and chunky. Nothing else in the picture.",
+    "bed": "one small bed seen from the front corner, pink blanket, cream pillow, rounded cherry-red headboard. Nothing else in the picture.",
+    "cash": "a small stack of three thick sage-green banknotes with a cream heart in the middle, held by one cherry-red band. No letters, no numbers. Nothing else in the picture.",
+    "bathtub": "one small cream bathtub with short pink feet, full of big round white and blush foam bubbles. No tap. Nothing else in the picture.",
+    "paw": "one big pink paw print: one large rounded pad and four round toes, each a thick separate pillow of clay close together. Nothing else in the picture.",
+    "check": "one thick round sage-green badge with a big cream check mark on it. Nothing else in the picture.",
+    "star": "one fat, rounded five-pointed star, butter yellow, soft corners. Nothing else in the picture.",
+    "question": "one thick round blush-pink badge with a big cherry-red question mark on it. Nothing else in the picture.",
+    "bow": "one big cherry-red ribbon bow, two full loops, a round knot, two short tails, seen from the front. Nothing else in the picture.",
+    "pin": "one fat cherry-red map pin, teardrop shape with the point down, a round cream dot in the middle. Nothing else in the picture.",
+    "flower": "one simple flower seen from the front, five round blush-pink petals, butter-yellow center. No stem, no leaves. Nothing else in the picture.",
+    "cat": "the head of an orange tabby cat, seen from the front, pointed ears, three soft darker stripes on the forehead, small closed smiling eyes, a small pink nose. No bow, no clothes. Nothing else in the picture.",
+    "dog": "the head of a cream and brown puppy, seen from the front, long floppy brown ears, small round dark eyes, a big dark nose. No bow, no collar. Nothing else in the picture.",
+    "heart": "one fat, puffy cherry-red heart. Nothing else in the picture.",
+    "cloud": "one puffy cloud with four round bumps, cream with a hint of blush pink. Nothing else in the picture.",
+    "cone": "one short, wide traffic cone, cherry red with one thick cream stripe, on a square cherry-red base. Nothing else in the picture.",
+    "magnifier": "one magnifying glass, tilted, thick cherry-red ring, pale blue solid clay lens, short thick pink handle. Built extra thick and chunky. Nothing else in the picture.",
+    "mailbox": "one small rounded pink mailbox on a short cream post, its cherry-red door hanging open, empty inside, the little butter-yellow flag down. Nothing else in the picture."
+  }
+}

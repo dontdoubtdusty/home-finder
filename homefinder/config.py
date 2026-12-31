@@ -11,6 +11,7 @@ DEFAULTS: Dict[str, Any] = {
     "filters": {
         "rent_min": 0,
         "rent_max": None,
+        "almost_over": 100,  # places this much over rent_max go on the "Almost" list (0 = off)
         "beds": [],          # exact bedroom counts allowed (0 = studio, 4 = 4+); [] = any
         "beds_min": 0,
         "baths_min": 0,
@@ -41,6 +42,7 @@ DEFAULTS: Dict[str, Any] = {
         "min_comps": 3,
         "below_market_pct": 10,
         "stale_days": 30,
+        "old_days": 90,      # past this, no points for age and a "call first" label
         "price_drop_min_pct": 2,
     },
     "database": "data/homefinder.db",

@@ -243,6 +243,18 @@ class DesktopApp:
         site = payload.get("site") if isinstance(payload, dict) else None
         return {"opened": lookalso.mark(self.sites_path(), site)}
 
+    # ---- sound on or off, household size
+    def prefs_path(self) -> Path:
+        return self.sites_path().with_name("prefs.json")
+
+    def get_prefs(self) -> Dict[str, Any]:
+        from . import prefs
+        return prefs.load(self.prefs_path())
+
+    def post_prefs(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        from . import prefs
+        return prefs.save(self.prefs_path(), payload)
+
     def data_file(self) -> Path:
         try:
             from .config import load_config
@@ -302,7 +314,8 @@ def make_handler(app: DesktopApp):
             if path == "/api/status":
                 return self._json(app.status())
             getters = {"/api/settings": app.get_settings,
-                       "/api/costs": app.get_costs, "/api/sites": app.get_sites}
+                       "/api/costs": app.get_costs, "/api/sites": app.get_sites,
+                       "/api/prefs": app.get_prefs}
             if path in getters:
                 try:
                     return self._json(getters[path]())
@@ -321,7 +334,8 @@ def make_handler(app: DesktopApp):
                 started = app.start_job(path.rsplit("/", 1)[1])
                 return self._json({"started": started}, 202 if started else 409)
             posters = {"/api/settings": app.save_settings, "/api/maxrent": app.post_max_rent,
-                       "/api/costs": app.post_costs, "/api/sites": app.post_sites}
+                       "/api/costs": app.post_costs, "/api/sites": app.post_sites,
+                       "/api/prefs": app.post_prefs}
             if path in posters:
                 length = int(self.headers.get("Content-Length") or 0)
                 if length <= 0 or length > 20000:

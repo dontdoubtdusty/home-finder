@@ -52,6 +52,27 @@ class DesktopServerTest(unittest.TestCase):
         except urllib.error.HTTPError as e:
             return e.code, e.read()
 
+    def test_prefs_survive_a_restart(self):
+        def post(body):
+            r = urllib.request.Request(self.base + "/api/prefs", method="POST", data=json.dumps(body).encode(),
+                                       headers={"X-Token": self.app.token})
+            try:
+                with urllib.request.urlopen(r, timeout=5) as resp:
+                    return resp.status, json.loads(resp.read())
+            except urllib.error.HTTPError as e:
+                return e.code, None
+        self.assertEqual(json.loads(self.req("/api/prefs", token=self.app.token)[1]), {})
+        self.assertEqual(post({"muted": True})[0], 200)
+        self.assertEqual(post({"household": 3})[1], {"muted": True, "household": 3})
+        # Nonsense is refused and changes nothing
+        for bad in ({"household": 99}, {"muted": "yes"}, {"other": 1}, []):
+            self.assertEqual(post(bad)[0], 400)
+        # A new start of the app reads the same choices; a damaged file only loses them
+        again = DesktopApp(self.app.root)
+        self.assertEqual(again.get_prefs(), {"muted": True, "household": 3})
+        again.prefs_path().write_text("{oops", encoding="utf-8")
+        self.assertEqual(again.get_prefs(), {})
+
     def test_requires_token_and_local_host(self):
         self.assertEqual(self.req("/data.js")[0], 403)
         self.assertEqual(self.req("/data.js", token="wrong")[0], 403)

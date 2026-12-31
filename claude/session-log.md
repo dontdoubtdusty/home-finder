@@ -16,3 +16,4 @@
 | 8 | 2026-12-31 | 0.5.0 | First checkup (`claude/checkup.md`), on a copy of the data: 65 tests OK, no errors, starts in 0.4 s. | Owner does the checks on the board. |
 | 9 | 2026-12-31 | 0.5.0 | 0.4.0 and 0.5.0 looked through for private details before committing: the screenshot is made-up data, no key or search point in any file. 65 tests OK. tests/test_costs.py waits for the owner. | Owner: decide on test_costs.py, then the checks on the board. |
 | 10 | 2026-12-31 | 0.5.0 | tests/test_costs.py added: monthly cost, Almost list, old listings and the other rental sites. 65 tests OK. | Owner does the checks on the board. |
+| 11 | 2026-12-31 | 0.5.1 | Sound choice and household size kept in `data/prefs.json` (the browser forgot them: new address every start); the map circle is redrawn when the area changes. 67 tests OK; checked in a hidden Edge on made-up data, with a restart. Exe rebuilt, not opened. | Owner does the checks on the board. |

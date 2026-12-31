@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 (2026-12-31)
+- The app remembers whether you turned the sounds off, and the household size on the Income-based page.
+- The circle on the map changes right away when you change the search area.
+
 ## 0.5.0 (2026-12-27)
 - A new look: handmade clay pictures and icons everywhere, a painted header and opening screen, and rounder lettering.
 - One number instead of the budget form: type your max rent on the main screen and everything is ranked again.

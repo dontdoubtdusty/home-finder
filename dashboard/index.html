@@ -687,7 +687,8 @@
     const N = { C5: 523.25, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, D6: 1174.66, E6: 1318.5, G6: 1568, C7: 2093 };
     return {
       get muted() { return muted; },
-      setMuted(m) { muted = m; try { localStorage.setItem("hf-muted", m ? "1" : "0"); } catch {} if (!m) this.pop(); },
+      setMuted(m) { muted = m; try { localStorage.setItem("hf-muted", m ? "1" : "0"); } catch {} savePrefs({ muted: m }); if (!m) this.pop(); },
+      restore(m) { muted = m; },
       unlock() { ac(); },
       tap() { tone(1400, 0, 0.035, { vol: 0.05 }); },
       pop() { tone(620, 0, 0.1, { type: "triangle", to: 1050, vol: 0.13 }); },
@@ -778,6 +779,18 @@
       s.onload = s.onerror = () => resolve(window.HOMEFINDER || null);
       document.head.appendChild(s);
     });
+  }
+
+  // Sound and household size, kept by the app itself: it opens on a new address every start, so the browser forgets them.
+  let household = 0;
+  function savePrefs(changes) { if (DESKTOP) api("api/prefs", "POST", changes).catch(() => {}); }
+  async function loadPrefs() {
+    if (!DESKTOP) return;
+    try {
+      const p = (await api("api/prefs")).body;
+      if (typeof p.muted === "boolean") { Sound.restore(p.muted); muteIcon(); }
+      if (p.household) household = p.household;
+    } catch { /* the defaults do */ }
   }
 
   const state = { flags: new Set(), selected: null, D: null, map: null, layer: null, ring: null, markers: {} };
@@ -897,9 +910,13 @@
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(state.map);
       state.layer = L.layerGroup().addTo(state.map);
     }
-    if (D && !state.ring) {
+    // The search circle and its bow, drawn again whenever the area has changed.
+    const area = D ? [D.center.lat, D.center.lon, D.center.radius_miles].join() : "";
+    if (D && state.area !== area) {
+      if (state.ring) { state.ring.remove(); state.bow.remove(); }
+      state.area = area;
       state.ring = L.circle([D.center.lat, D.center.lon], { radius: D.center.radius_miles * 1609.34, color: PINK, weight: 2, dashArray: "6 6", fillColor: "#ff8db5", fillOpacity: 0.06 }).addTo(state.map);
-      L.marker([D.center.lat, D.center.lon], { icon: L.divIcon({ className: "", html: tile("bow", 34), iconSize: [34, 34], iconAnchor: [17, 17] }) })
+      state.bow = L.marker([D.center.lat, D.center.lon], { icon: L.divIcon({ className: "", html: tile("bow", 34), iconSize: [34, 34], iconAnchor: [17, 17] }) })
         .addTo(state.map).bindTooltip("Search center");
       state.map.fitBounds(state.ring.getBounds());
     }
@@ -1315,8 +1332,8 @@
   }
 
   function affHousehold() {
-    let n = 0;
-    try { n = +localStorage.getItem("hf-household") || 0; } catch { /* storage blocked */ }
+    let n = household;
+    if (!n) try { n = +localStorage.getItem("hf-household") || 0; } catch { /* storage blocked */ }
     if (!n) n = 1;
     return Math.min(8, Math.max(1, n));
   }
@@ -1401,7 +1418,8 @@
   $("afford").addEventListener("click", (e) => { if (e.target === $("afford")) closeAfford(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("afford").hidden) closeAfford(); });
   $("affSize").addEventListener("change", () => {
-    try { localStorage.setItem("hf-household", $("affSize").value); } catch { /* storage blocked */ }
+    household = +$("affSize").value; savePrefs({ household });
+    try { localStorage.setItem("hf-household", String(household)); } catch { /* storage blocked */ }
     Sound.select(); renderAffElig();
   });
   $("affIncome").addEventListener("input", renderAffElig);
@@ -1618,7 +1636,7 @@
   $("muteBtn").addEventListener("click", () => { Sound.setMuted(!Sound.muted); muteIcon(); bounce($("muteBtn")); });
   muteIcon();
 
-  loadData().then((D) => { state.D = D; render(); splash.ready(); });
+  Promise.all([loadData(), loadPrefs()]).then(([D]) => { state.D = D; render(); splash.ready(); });
 })();
 </script>
 </body>

@@ -15,3 +15,4 @@
 | 7 | 2026-12-27 | 0.5.0 | Made a one-off picture of the app to show Bebe, from a copy of the data; deleted afterwards at the owner's word. No code changed. Lesson added on map screenshots. | Owner does the checks on the board. |
 | 8 | 2026-12-31 | 0.5.0 | First checkup (`claude/checkup.md`), on a copy of the data: 65 tests OK, no errors, starts in 0.4 s. | Owner does the checks on the board. |
 | 9 | 2026-12-31 | 0.5.0 | 0.4.0 and 0.5.0 looked through for private details before committing: the screenshot is made-up data, no key or search point in any file. 65 tests OK. tests/test_costs.py waits for the owner. | Owner: decide on test_costs.py, then the checks on the board. |
+| 10 | 2026-12-31 | 0.5.0 | tests/test_costs.py added: monthly cost, Almost list, old listings and the other rental sites. 65 tests OK. | Owner does the checks on the board. |
